@@ -13,7 +13,7 @@ The system combines **FastAPI, Streamlit, PostgreSQL, LangChain, Google Gemini, 
 
 
 ### Home Dashboard
-![Home Dashboard](screenshots/home.png)
+<img width="1910" height="915" alt="image" src="https://github.com/user-attachments/assets/ec197058-cc8b-4000-811d-672d0e3bff9b" />
 
 ### Dataset Management
 ![Dataset Management](screenshots/datasets.png)
