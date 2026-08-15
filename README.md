@@ -1,98 +1,478 @@
-# Agentic SQL Analyst Platform
+# 🤖 Agentic SQL Data Analyst
 
-> Authenticated multi-user analytics with a restored enterprise dashboard, private CSV/XLSX workspaces, dynamic table-scoped SQL, interactive Plotly visualization, RAG/quality transparency, secure password recovery, reports, and per-user history.
->
-> See the [operations guide](docs/OPERATIONS.md) for current environment, migration, password-reset, production, and exact Windows run instructions.
+An AI-powered, multi-user data analytics platform that converts natural-language business questions into safe PostgreSQL queries and transforms query results into insights, interactive visualizations, quality evaluations, and downloadable reports.
 
-## Multi-user dataset mode
+The system combines **FastAPI, Streamlit, PostgreSQL, LangChain, Google Gemini, RAG, SQL safety validation, JWT authentication, and automated evaluation** to provide an end-to-end conversational analytics experience.
 
-The API supports JWT registration/login, owner-scoped CSV/XLSX uploads,
-dynamic schema prompting, table-allowlisted read-only SQL, and per-user history.
+---
 
-This project targets Python 3.11. From Windows Command Prompt, use the setup
-launcher below. It always selects the project venv, so activation is unnecessary:
+## 📸 Application Preview
 
-```bat
-cd /d D:\agentic-sql
-setup_windows.cmd
-run_backend.cmd
-```
+### Authentication
+![Authentication](screenshots/authentication.png)
 
-Then open a second Command Prompt and run:
+### Home Dashboard
+![Home Dashboard](screenshots/home.png)
 
-```bat
-cd /d D:\agentic-sql
-run_frontend.cmd
-```
+### Dataset Management
+![Dataset Management](screenshots/datasets.png)
 
-From PowerShell, run `.\setup_windows.cmd`, `.\run_backend.cmd`, and
-`.\run_frontend.cmd`. Do not paste PowerShell expressions such as `Test-Path`
-into Command Prompt. Manual activation is not required in either shell.
+### Query Studio
+![Query Studio](screenshots/query-studio.png)
 
-Set a long random `JWT_SECRET_KEY` in `.env`. Open `http://localhost:8501` to
-register, upload, and query a dataset; API docs are at `http://127.0.0.1:8000/docs`.
+### Analysis Results
+![Analysis Results](screenshots/results.png)
 
-Agentic SQL Analyst is a RAG-enhanced natural language to SQL analytics platform. Users ask business questions in plain English, and the system generates safe PostgreSQL queries, validates them, corrects failures, executes them read-only, evaluates SQL quality, and returns result tables, insights, interactive charts, reports, and history.
+### Interactive Visualization
+![Visualization](screenshots/visualization.png)
 
-## Project Flow
+> Screenshots can be added inside the `screenshots/` directory.
 
-```text
-Streamlit Frontend
--> FastAPI Backend
--> Agent Controller
--> Conversation Memory
--> RAG Retriever
--> LangChain/Gemini SQL Generator
--> SQL Validator
--> Correction Loop
--> PostgreSQL
--> SQL Quality Evals
--> Insights + Charts + Reports
--> History
-```
+---
 
-## Tech Stack
+## 🎯 Problem Statement
 
-- Python
-- Streamlit
-- FastAPI
-- PostgreSQL
-- LangChain
-- Google Gemini
-- FAISS RAG vector search
-- Pandas
-- Plotly
-- Matplotlib
-- psycopg2
-- python-dotenv
+Business users often have data but may not know SQL well enough to analyze it directly.
 
-## Main Features
-
-- Natural language to SQL generation
-- RAG-based schema and business-rule retrieval
-- LangChain/Gemini SQL generation chain
-- SQL safety validation
-- Automatic SQL correction loop
-- Read-only PostgreSQL execution
-- SQL quality score and confidence check
-- Interactive Plotly charts with hover details
-- Business insight generation
-- Exportable report files
-- Persistent analysis history
-- Streamlit dashboard and FastAPI backend
-
-## Project Structure
+Agentic SQL Data Analyst allows users to ask questions such as:
 
 ```text
-agentic-sql/
-├── app.py
-├── api_client.py
-├── README.md
-├── requirements.txt
-├── .env.example
-├── .gitignore
-├── api/
-│   └── main.py
+Show total sales by customer.
+```
+
+or:
+
+```text
+Show the quantity trend over date.
+```
+
+The platform automatically understands the request, retrieves relevant schema and business context, generates SQL using Gemini, validates the SQL for safety, executes it against PostgreSQL, and presents the result through tables, insights, charts, and reports.
+
+---
+
+## ✨ Key Features
+
+- 🔐 Multi-user authentication
+- 🔑 JWT-based authorization
+- 🔒 Secure password hashing
+- 🔄 Password reset and account recovery
+- 📁 CSV/XLSX dataset upload
+- 👤 User-specific dataset ownership
+- 🧠 Natural-language to SQL generation
+- 🔎 RAG-assisted schema retrieval
+- 🤖 Google Gemini integration through LangChain
+- 🛡️ SQL safety validation
+- 🔁 Automatic SQL correction workflow
+- 🗄️ PostgreSQL query execution
+- 📊 Interactive Plotly visualizations
+- 💡 AI-generated business insights
+- ✅ SQL quality evaluation
+- 📜 Query history
+- 📄 Downloadable reports
+- 📈 Ecommerce demonstration dashboard
+- ⚡ FastAPI REST backend
+- 🖥️ Streamlit web interface
+- 📚 Automatic Swagger/OpenAPI documentation
+- 🧪 Automated security and API tests
+- 🔄 Alembic database migrations
+
+---
+
+# 🏗️ System Architecture
+
+```text
+                         ┌─────────────────────┐
+                         │       User          │
+                         └──────────┬──────────┘
+                                    │
+                                    ▼
+                         ┌─────────────────────┐
+                         │ Streamlit Frontend  │
+                         │       app.py        │
+                         └──────────┬──────────┘
+                                    │
+                              REST API / JWT
+                                    │
+                                    ▼
+                         ┌─────────────────────┐
+                         │   FastAPI Backend   │
+                         │    api/main.py      │
+                         └──────────┬──────────┘
+                                    │
+                   ┌────────────────┴────────────────┐
+                   │                                 │
+                   ▼                                 ▼
+          Authentication Layer              Agent Controller
+          JWT / Password Hashing                    │
+                   │                                ▼
+                   │                         Conversation Memory
+                   │                                │
+                   │                                ▼
+                   │                           RAG Retriever
+                   │                                │
+                   │                                ▼
+                   │                       LangChain + Gemini
+                   │                                │
+                   │                                ▼
+                   │                         SQL Generation
+                   │                                │
+                   │                                ▼
+                   │                         SQL Validator
+                   │                                │
+                   │                                ▼
+                   │                         Correction Loop
+                   │                                │
+                   └──────────────┐                 │
+                                  ▼                 ▼
+                            ┌─────────────────────────┐
+                            │       PostgreSQL        │
+                            └────────────┬────────────┘
+                                         │
+                                         ▼
+                               SQL Quality Evaluation
+                                         │
+                        ┌────────────────┼───────────────┐
+                        ▼                ▼               ▼
+                    Results          Insights         Charts
+                        │                │               │
+                        └────────────────┼───────────────┘
+                                         ▼
+                                  Reports + History
+```
+
+---
+
+# 🔄 Query Processing Workflow
+
+When a user submits a business question:
+
+```text
+Natural Language Question
+        ↓
+JWT Authentication
+        ↓
+Dataset Ownership Check
+        ↓
+Schema Context
+        ↓
+RAG Retrieval
+        ↓
+Gemini SQL Generation
+        ↓
+SQL Safety Validation
+        ↓
+Correction Loop (if required)
+        ↓
+Read-Only PostgreSQL Execution
+        ↓
+SQL Quality Evaluation
+        ↓
+Business Insights
+        ↓
+Interactive Visualization
+        ↓
+History + Report
+```
+
+This layered architecture prevents the language model from directly executing unrestricted SQL.
+
+---
+
+# 🛠️ Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Programming Language | Python |
+| Frontend | Streamlit |
+| Backend | FastAPI |
+| Database | PostgreSQL |
+| ORM | SQLAlchemy |
+| Database Driver | psycopg2 |
+| Database Migration | Alembic |
+| LLM | Google Gemini |
+| LLM Framework | LangChain |
+| RAG | FAISS |
+| Authentication | JWT |
+| Password Security | Passlib |
+| Data Processing | Pandas |
+| Visualization | Plotly / Matplotlib |
+| API Documentation | Swagger / OpenAPI |
+| Testing | Pytest |
+| Configuration | python-dotenv |
+
+---
+
+# 🔐 Authentication & Security
+
+The application implements a multi-user authentication system.
+
+## Password Security
+
+Passwords are **never stored as plain text**.
+
+Passlib is used to securely hash passwords before they are stored in PostgreSQL.
+
+```text
+User Password
+     ↓
+Password Validation
+     ↓
+Passlib Hashing
+     ↓
+Hashed Password
+     ↓
+PostgreSQL
+```
+
+During login, the submitted password is verified against the stored hash.
+
+---
+
+## JWT Authentication
+
+After successful login, the backend generates a JSON Web Token (JWT).
+
+The token contains authentication claims including:
+
+- User ID
+- Token version
+- Token type
+- Issued-at time
+- Expiration time
+- Unique token identifier
+
+Protected API endpoints require a valid token.
+
+```text
+Login
+  ↓
+Verify Password
+  ↓
+Generate JWT
+  ↓
+Frontend receives token
+  ↓
+Token sent with protected requests
+  ↓
+Backend validates token
+  ↓
+Authorized API access
+```
+
+---
+
+## Password Recovery
+
+The project also supports password recovery.
+
+```text
+Forgot Password
+      ↓
+Generate Secure Reset Token
+      ↓
+Store Token Hash
+      ↓
+Generate Reset Link
+      ↓
+SMTP Email / Development Console
+      ↓
+User Chooses New Password
+      ↓
+Token Validation
+      ↓
+Password Updated
+```
+
+Reset tokens are time-limited and single-use.
+
+---
+
+## SQL Security
+
+Generated SQL is validated before execution.
+
+The system:
+
+- permits read-only SQL
+- restricts unsafe SQL operations
+- validates generated statements
+- prevents unauthorized cross-dataset access
+- applies dataset ownership checks
+- limits query execution
+- bounds returned result sets
+
+The language model therefore does not receive unrestricted database execution capability.
+
+---
+
+# 👥 Multi-User Dataset Isolation
+
+Each uploaded dataset belongs to an authenticated user.
+
+```text
+User
+  │
+  ├── Dataset 1
+  │      └── Query History
+  │
+  ├── Dataset 2
+  │      └── Query History
+  │
+  └── Dataset 3
+         └── Query History
+```
+
+Dataset ownership is enforced by the backend rather than relying only on frontend state.
+
+---
+
+# 🗄️ Database Models
+
+The application uses SQLAlchemy models including:
+
+### User
+
+Stores:
+
+- account identity
+- email
+- full name
+- hashed password
+- role
+- account status
+- token version
+- timestamps
+
+### Dataset
+
+Stores:
+
+- dataset owner
+- dataset name
+- original filename
+- PostgreSQL table name
+- column metadata
+- row count
+- profile information
+- creation/update timestamps
+- last query time
+
+### QueryHistory
+
+Stores:
+
+- user
+- dataset
+- natural-language question
+- generated SQL
+- insight
+- result snapshot
+- row count
+- quality evaluation
+- RAG usage
+- correction status
+- execution time
+- report information
+
+### PasswordResetToken
+
+Stores secure metadata required for password recovery.
+
+Raw reset tokens are not persisted directly.
+
+---
+
+# 🧠 RAG — Retrieval-Augmented Generation
+
+RAG provides Gemini with relevant project and database context before SQL generation.
+
+Knowledge sources include:
+
+```text
+rag/knowledge_base/
+├── schema_context.md
+├── business_rules.md
+├── sample_queries.md
+├── srs_rules.md
+└── eval_rules.md
+```
+
+The retrieval layer helps provide:
+
+- database schema information
+- table relationships
+- business rules
+- sample SQL patterns
+- project constraints
+- evaluation rules
+
+This improves SQL generation quality while reducing irrelevant context.
+
+---
+
+# 🤖 LangChain + Gemini
+
+LangChain coordinates the LLM-based components.
+
+It is used for:
+
+- prompt construction
+- Gemini integration
+- SQL generation
+- SQL correction
+- conversational memory
+- RAG retrieval
+
+The main LLM integration uses Google's Gemini models through LangChain.
+
+---
+
+# 🛡️ SQL Validation & Correction
+
+Generated SQL does not go directly to PostgreSQL.
+
+```text
+Gemini
+  ↓
+Generated SQL
+  ↓
+SQL Validator
+  ↓
+Safe?
+ ┌───────┴────────┐
+YES               NO
+ ↓                 ↓
+Execute       Correction Loop
+                  ↓
+             Validate Again
+```
+
+This creates an additional safety boundary between AI generation and database execution.
+
+---
+
+# 📊 SQL Quality Evaluation
+
+The evaluation layer checks whether generated SQL matches the user's requested analysis.
+
+Evaluation can consider:
+
+- detected intent
+- expected SQL behavior
+- required terms
+- unexpected or blocked tables
+- expected result columns
+- query quality
+
+Evaluation metadata is stored with the analysis history where applicable.
+
+---
+
+# 📂 Project Structure
+
+```text
+agentic-sql-data-analyst/
+│
 ├── agent1/
 │   ├── agent_controller.py
 │   ├── agent_workflow.py
@@ -103,202 +483,426 @@ agentic-sql/
 │   ├── chart_generator.py
 │   ├── export_report.py
 │   └── history_store.py
+│
+├── api/
+│   ├── main.py
+│   ├── auth.py
+│   ├── security.py
+│   ├── dependencies.py
+│   └── email_service.py
+│
+├── database/
+│   ├── user_models.py
+│   └── migrate.py
+│
+├── migrations/
+│   ├── env.py
+│   ├── script.py.mako
+│   └── versions/
+│       ├── 20260720_0001_initial_multi_user.py
+│       └── 20260720_0002_account_recovery_metadata.py
+│
 ├── practice/
 │   ├── config.py
-│   ├── prompt_template.py
-│   ├── sql_generator.py
-│   ├── sql_validator.py
-│   ├── schema_reader.py
 │   ├── load_data.py
-│   ├── customers.csv
-│   ├── orders.csv
-│   ├── order_items.csv
-│   └── products.csv
+│   ├── prompt_template.py
+│   ├── run_query.py
+│   ├── schema_reader.py
+│   ├── sql_generator.py
+│   └── sql_validator.py
+│
 ├── rag/
 │   ├── build_index.py
 │   ├── retriever.py
 │   └── knowledge_base/
-│       ├── schema_context.md
-│       ├── business_rules.md
-│       ├── sample_queries.md
-│       ├── srs_rules.md
-│       └── eval_rules.md
-└── evals/
-    ├── sql_quality_evaluator.py
-    ├── eval_cases.py
-    ├── rag_evaluator.py
-    ├── rag_eval_cases.py
-    └── run_evals.py
+│
+├── evals/
+│   ├── sql_quality_evaluator.py
+│   ├── rag_evaluator.py
+│   ├── eval_cases.py
+│   └── run_evals.py
+│
+├── tests/
+│   ├── test_api_contract.py
+│   ├── test_auth_security.py
+│   ├── test_dataset_ownership.py
+│   ├── test_migration_bootstrap.py
+│   ├── test_dashboard_endpoints.py
+│   ├── test_report_export.py
+│   ├── test_sql_validator.py
+│   └── test_tools_security.py
+│
+├── app.py
+├── api_client.py
+├── frontend_utils.py
+├── main.py
+├── alembic.ini
+├── pytest.ini
+├── requirements.txt
+├── .env.example
+├── run_backend.cmd
+├── run_frontend.cmd
+└── setup_windows.cmd
 ```
 
-## Database Schema
+---
 
-The project uses PostgreSQL with these main tables:
+# ⚙️ Installation
 
-- `customers(customer_id, country, signup_date)`
-- `products(product_id, product_name, category)`
-- `orders(order_id, customer_id, order_date, status)`
-- `order_items(order_id, product_id, quantity, price)`
-- `users(...)`
-- `datasets(...)`
-- `query_history(...)`
-- `password_reset_tokens(...)`
+## 1. Clone Repository
 
-Main relationships:
-
-- `customers.customer_id = orders.customer_id`
-- `orders.order_id = order_items.order_id`
-- `products.product_id = order_items.product_id`
-
-Revenue is calculated as:
-
-```sql
-SUM(order_items.quantity * order_items.price)
+```bash
+git clone https://github.com/ChakraborttySouvik/agentic-sql-data-analyst.git
+cd agentic-sql-data-analyst
 ```
 
-## Setup
+---
 
-Clone the repository:
+## 2. Create Virtual Environment
 
-```powershell
-git clone https://github.com/Athilesten/Agentic-SQL-Analyst-project.git
-cd Agentic-SQL-Analyst-project
+### Windows
+
+```bash
+python -m venv venv
+venv\Scripts\activate
 ```
 
-Create and configure the Python 3.11 environment on Windows:
+### Linux/macOS
 
-```bat
-setup_windows.cmd
+```bash
+python3 -m venv venv
+source venv/bin/activate
 ```
 
-The setup launcher creates the venv when needed, installs through
-`venv\Scripts\python.exe`, validates dependencies, and preserves an existing
-`.env` file.
+---
 
-Create a `.env` file from `.env.example` and fill in local values:
+## 3. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+# 🔧 Environment Configuration
+
+Create `.env` from `.env.example`.
+
+Example:
 
 ```env
-GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_API_KEY=your_gemini_api_key
 GEMINI_MODEL=gemini-2.5-flash
+
 DB_HOST=localhost
-DB_NAME=your_database_name
-DB_USER=your_database_user
-DB_PASSWORD=your_database_password
+DB_NAME=analyst_db
+DB_USER=postgres
+DB_PASSWORD=your_postgresql_password
 DB_PORT=5432
+
 API_BASE_URL=http://127.0.0.1:8000
-JWT_SECRET_KEY=replace-with-a-long-random-secret
+
+JWT_SECRET_KEY=replace_with_a_long_random_secret
+JWT_ACCESS_TOKEN_MINUTES=60
+
 APP_ENV=development
 ```
 
-Do not commit `.env`.
+Never commit the `.env` file or expose API keys/database credentials publicly.
 
-## Load Data
+---
 
-If the PostgreSQL tables are empty, load the sample CSV data:
+# 🗃️ Database Setup
 
-```bat
-venv\Scripts\python.exe -m practice.load_data
+Create a PostgreSQL database:
+
+```text
+analyst_db
 ```
 
-## Build RAG Index
+Then configure its credentials in `.env`.
 
-The generated RAG vector index is not committed. Build it locally:
+---
 
-```bat
-venv\Scripts\python.exe -m rag.build_index
+## Run Database Migrations
+
+The application uses **Alembic** for version-controlled database schema migrations.
+
+Run:
+
+```bash
+python -m database.migrate
 ```
 
-RAG retrieves:
+A successful migration should finish with:
 
-- schema context
-- table relationships
-- business rules
-- sample SQL queries
-- SRS rules
-- eval rules
-
-## Run The Project
-
-Start FastAPI:
-
-```bat
-run_backend.cmd
+```text
+Database schema is at the latest revision.
 ```
 
-Start Streamlit in another terminal:
+---
 
-```bat
-run_frontend.cmd
+# 📦 Load Demo Ecommerce Data
+
+The repository contains sample ecommerce CSV files:
+
+```text
+practice/customers.csv
+practice/products.csv
+practice/orders.csv
+practice/order_items.csv
 ```
 
-Health check:
+Load them using:
 
-```bat
-curl http://127.0.0.1:8000/health
+```bash
+python -m practice.load_data
 ```
 
-## Sample Queries
+---
 
-- Show total revenue
-- Show revenue by category
-- Show top 5 products by revenue
-- Show revenue trend by month
-- Show orders by country
-- Show order status distribution
-- Show all products whose revenue is greater than the average revenue of all products
-- Find customers who spend more than average, place more orders than average, purchased from every high-revenue category, and whose latest order is completed
+# 🔎 Build RAG Index
 
-## SRS Module Mapping
+Build the local vector index:
 
-- Natural language query input: `app.py`, `api/main.py`
-- SQL generation: `practice/sql_generator.py`
-- RAG retrieval: `rag/retriever.py`, `rag/build_index.py`
-- SQL safety validation: `practice/sql_validator.py`
-- Automatic SQL correction: `agent1/correction_loop.py`
-- Database execution: `agent1/tools.py`
-- SQL quality evaluation: `evals/sql_quality_evaluator.py`
-- RAG evaluation: `evals/rag_evaluator.py`
-- Insight generation: `agent1/insights.py`
-- Chart generation: `agent1/chart_generator.py`, `app.py`
-- Report export: `agent1/export_report.py`
-- Conversation memory: `agent1/memory.py`
-- Persistent analysis history: `api/main.py`
+```bash
+python -m rag.build_index
+```
 
-## LangChain Usage
+Generated vector-index files should remain local and do not need to be committed to Git.
 
-LangChain is used in:
+---
 
-- SQL generation with `ChatPromptTemplate`, `ChatGoogleGenerativeAI`, and `StrOutputParser`.
-- SQL correction through the LangChain-backed generator.
-- Conversation memory with `InMemoryChatMessageHistory`.
-- RAG indexing and retrieval with document loading, splitting, embeddings, and FAISS.
+# ▶️ Running the Application
 
-## SQL Quality Evaluation
+Two processes are required.
 
-The eval layer checks whether generated SQL matches the user's business request. It checks:
+## Terminal 1 — FastAPI Backend
 
-- detected intent
-- required SQL terms
-- blocked or unexpected tables
-- expected result columns
+```bash
+uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
+```
 
-It returns:
+Backend:
 
-- quality score
-- confidence level
-- explanation
-- recommendation
-- next steps
+```text
+http://127.0.0.1:8000
+```
 
-## Security Notes
+Swagger API documentation:
 
-- Secrets and database credentials are loaded from environment variables.
-- `.env` is ignored by git and must not be shared.
-- Only `SELECT` and `WITH ... SELECT` queries are allowed.
-- SQL comments, multiple statements, unbalanced parentheses, and write/DDL/DCL keywords are blocked.
-- Database execution is read-only and uses connection and statement timeouts.
-- Large result sets are capped with a default row limit when needed.
+```text
+http://127.0.0.1:8000/docs
+```
 
-## Project Status
+Health endpoint:
 
-Industry-style authenticated analytics platform with JWT account security, owner-scoped uploads, secure recovery, Alembic migrations, an enterprise Streamlit workspace, and adversarial SQL-security tests. Review the production checklist in [docs/OPERATIONS.md](docs/OPERATIONS.md) before deployment.
+```text
+http://127.0.0.1:8000/health
+```
+
+---
+
+## Terminal 2 — Streamlit Frontend
+
+```bash
+streamlit run app.py
+```
+
+Frontend:
+
+```text
+http://localhost:8501
+```
+
+---
+
+# 🌐 Main API Capabilities
+
+The FastAPI backend provides endpoints for:
+
+### Authentication
+
+```text
+POST   /auth/register
+POST   /auth/login
+GET    /auth/me
+POST   /auth/forgot-password
+POST   /auth/reset-password
+POST   /auth/change-password
+```
+
+### Dataset Management
+
+```text
+POST   /datasets/upload
+GET    /datasets
+GET    /datasets/{dataset_id}
+PUT    /datasets/{dataset_id}
+DELETE /datasets/{dataset_id}
+GET    /datasets/{dataset_id}/preview
+GET    /datasets/{dataset_id}/download
+```
+
+### Analytics
+
+```text
+POST   /query
+POST   /query/demo
+```
+
+### History & Reports
+
+```text
+GET    /history
+DELETE /history
+GET    /history/{dataset_id}
+DELETE /history/item/{history_id}
+GET    /reports/{history_id}/download
+```
+
+### Dashboard
+
+The backend also provides endpoints for dashboard metrics, revenue analysis, products, orders, countries, and monthly trends.
+
+Interactive API documentation is automatically generated by FastAPI at `/docs`.
+
+---
+
+# 💬 Example Questions
+
+Users can ask questions such as:
+
+```text
+Show the first 20 records.
+```
+
+```text
+What is the total quantity by customer name?
+```
+
+```text
+Which customer has the highest average quantity?
+```
+
+```text
+Show the quantity trend over date.
+```
+
+For the ecommerce demo:
+
+```text
+Show total revenue.
+```
+
+```text
+Show revenue by category.
+```
+
+```text
+Show the top 5 products by revenue.
+```
+
+```text
+Show monthly revenue trend.
+```
+
+---
+
+# 🧪 Testing
+
+The project uses Pytest.
+
+Run:
+
+```bash
+pytest
+```
+
+The test suite covers areas including:
+
+- API contracts
+- authentication security
+- dataset ownership
+- migration bootstrap
+- SQL validation
+- correction security
+- tool security
+- dashboard endpoints
+- report generation
+- frontend/API helper behavior
+
+---
+
+# 🔒 Security Design Summary
+
+The platform applies multiple security layers:
+
+```text
+Authentication
+      ↓
+JWT Verification
+      ↓
+Dataset Ownership
+      ↓
+RAG-Grounded Generation
+      ↓
+SQL Policy Validation
+      ↓
+Read-Only Execution
+      ↓
+Bounded Results
+      ↓
+Auditable History
+```
+
+Security-sensitive credentials are supplied through environment variables rather than hard-coded into the source code.
+
+---
+
+# 🚀 Future Enhancements
+
+Potential extensions include:
+
+- Docker/container deployment
+- Redis-backed distributed rate limiting
+- additional database connectors
+- role-based access control
+- cloud deployment
+- expanded automated evaluation
+- additional visualization types
+- enterprise SSO
+- larger-scale vector databases
+- monitoring and observability
+
+---
+
+# 🎓 Project Context
+
+This project was developed as part of the **PG Diploma in Big Data Analytics (PGCP-BDA)** program at **C-DAC Bengaluru**.
+
+The objective is to demonstrate the integration of:
+
+- Generative AI
+- Retrieval-Augmented Generation
+- Natural-Language-to-SQL
+- Database engineering
+- Backend API development
+- Authentication and security
+- Data analytics
+- Interactive visualization
+- Automated evaluation
+
+into a single end-to-end analytics platform.
+
+---
+
+# 📄 License
+
+This project is available under the MIT License.
+
+---
+
+## ⭐ Agentic SQL Data Analyst
+
+**Ask questions in natural language. Generate safe SQL. Analyze data intelligently.**
