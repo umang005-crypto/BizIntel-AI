@@ -16,18 +16,21 @@ The system combines **FastAPI, Streamlit, PostgreSQL, LangChain, Google Gemini, 
 <img width="1910" height="915" alt="image" src="https://github.com/user-attachments/assets/ec197058-cc8b-4000-811d-672d0e3bff9b" />
 
 ### Dataset Management
-![Dataset Management](screenshots/datasets.png)
+<img width="1910" height="915" alt="image" src="https://github.com/user-attachments/assets/c513e126-a4b7-447f-8265-c724bd744667" />
 
 ### Query Studio
-![Query Studio](screenshots/query-studio.png)
+<img width="1910" height="915" alt="image" src="https://github.com/user-attachments/assets/6ab6dd8d-c786-40e9-9701-2600557a9a74" />
 
 ### Analysis Results
-![Analysis Results](screenshots/results.png)
+<img width="1910" height="915" alt="image" src="https://github.com/user-attachments/assets/dc9c17e5-5173-456c-9f0f-51f505e06932" />
 
 ### Interactive Visualization
-![Visualization](screenshots/visualization.png)
+<img width="1910" height="915" alt="image" src="https://github.com/user-attachments/assets/5acb4678-8c9e-4e36-8242-6163e4d9e7ee" />
+<img width="1910" height="915" alt="image" src="https://github.com/user-attachments/assets/a51aa1ba-b9bd-4fa5-83ee-e38d3c562571" />
+<img width="1910" height="915" alt="image" src="https://github.com/user-attachments/assets/fd013c0f-7ae3-4673-a665-522f4d9c2c4d" />
 
-> Screenshots can be added inside the `screenshots/` directory.
+### Report History Management
+<img width="1910" height="915" alt="image" src="https://github.com/user-attachments/assets/b5ff5c87-55b9-49dd-b084-c47c43907802" />
 
 ---
 
