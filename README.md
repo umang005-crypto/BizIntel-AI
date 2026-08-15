@@ -9,7 +9,8 @@ The system combines **FastAPI, Streamlit, PostgreSQL, LangChain, Google Gemini, 
 ## Application Preview
 
 ### Authentication
-![Authentication](screenshots/authentication.png)
+<img width="1910" height="915" alt="image" src="https://github.com/user-attachments/assets/87cac18c-8183-4910-8b1d-4a42e39c68e5" />
+
 
 ### Home Dashboard
 ![Home Dashboard](screenshots/home.png)
