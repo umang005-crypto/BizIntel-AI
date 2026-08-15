@@ -1,4 +1,4 @@
-# 🤖 Agentic SQL Data Analyst
+# Agentic SQL Data Analyst
 
 An AI-powered, multi-user data analytics platform that converts natural-language business questions into safe PostgreSQL queries and transforms query results into insights, interactive visualizations, quality evaluations, and downloadable reports.
 
@@ -6,7 +6,7 @@ The system combines **FastAPI, Streamlit, PostgreSQL, LangChain, Google Gemini, 
 
 ---
 
-## 📸 Application Preview
+## Application Preview
 
 ### Authentication
 ![Authentication](screenshots/authentication.png)
@@ -30,7 +30,7 @@ The system combines **FastAPI, Streamlit, PostgreSQL, LangChain, Google Gemini, 
 
 ---
 
-## 🎯 Problem Statement
+##  Problem Statement
 
 Business users often have data but may not know SQL well enough to analyze it directly.
 
@@ -50,7 +50,7 @@ The platform automatically understands the request, retrieves relevant schema an
 
 ---
 
-## ✨ Key Features
+##  Key Features
 
 - 🔐 Multi-user authentication
 - 🔑 JWT-based authorization
@@ -78,7 +78,7 @@ The platform automatically understands the request, retrieves relevant schema an
 
 ---
 
-# 🏗️ System Architecture
+# System Architecture
 
 ```text
                          ┌─────────────────────┐
