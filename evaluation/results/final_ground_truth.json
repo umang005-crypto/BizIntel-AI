@@ -1,0 +1,2682 @@
+{
+  "dataset_sha256": "4756c3c5755e1c12968872f6ea9a498b02428f611e810c8faa2e0a53ad3c03ca",
+  "created_at": "2026-12-16T21:28:35.463253+00:00",
+  "total_questions": 50,
+  "known_answers_matched": 4,
+  "manual_review_required": 0,
+  "results": [
+    {
+      "id": "FA01",
+      "category": "aggregation",
+      "columns": [
+        "total_quantity"
+      ],
+      "rows": [
+        [
+          {
+            "type": "decimal",
+            "value": "5975"
+          }
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FA02",
+      "category": "aggregation",
+      "columns": [
+        "average_price"
+      ],
+      "rows": [
+        [
+          {
+            "type": "decimal",
+            "value": "64.83"
+          }
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FA03",
+      "category": "aggregation",
+      "columns": [
+        "country",
+        "customer_count"
+      ],
+      "rows": [
+        [
+          "Spain",
+          63
+        ],
+        [
+          "Italy",
+          69
+        ],
+        [
+          "France",
+          56
+        ],
+        [
+          "Morocco",
+          59
+        ],
+        [
+          "Germany",
+          53
+        ]
+      ],
+      "row_count": 5,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FA04",
+      "category": "aggregation",
+      "columns": [
+        "category",
+        "product_count"
+      ],
+      "rows": [
+        [
+          "Body",
+          10
+        ],
+        [
+          "Skin",
+          9
+        ],
+        [
+          "Hair",
+          17
+        ],
+        [
+          "Makeup",
+          14
+        ]
+      ],
+      "row_count": 4,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FA05",
+      "category": "aggregation",
+      "columns": [
+        "quarter",
+        "order_count"
+      ],
+      "rows": [
+        [
+          4,
+          266
+        ],
+        [
+          2,
+          242
+        ],
+        [
+          1,
+          257
+        ],
+        [
+          3,
+          235
+        ]
+      ],
+      "row_count": 4,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FA06",
+      "category": "aggregation",
+      "columns": [
+        "cancelled_orders"
+      ],
+      "rows": [
+        [
+          48
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FA07",
+      "category": "aggregation",
+      "columns": [
+        "item_count"
+      ],
+      "rows": [
+        [
+          793
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FA08",
+      "category": "aggregation",
+      "columns": [
+        "quantity",
+        "maximum_price"
+      ],
+      "rows": [
+        [
+          3,
+          119
+        ],
+        [
+          2,
+          119
+        ],
+        [
+          1,
+          119
+        ],
+        [
+          4,
+          119
+        ],
+        [
+          5,
+          119
+        ]
+      ],
+      "row_count": 5,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FA09",
+      "category": "aggregation",
+      "columns": [
+        "status",
+        "order_count"
+      ],
+      "rows": [
+        [
+          "Completed",
+          82
+        ],
+        [
+          "Cancelled",
+          12
+        ],
+        [
+          "Returned",
+          8
+        ]
+      ],
+      "row_count": 3,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FA10",
+      "category": "aggregation",
+      "columns": [
+        "active_days"
+      ],
+      "rows": [
+        [
+          331
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FB01",
+      "category": "joins",
+      "columns": [
+        "country",
+        "customer_count"
+      ],
+      "rows": [
+        [
+          "France",
+          52
+        ],
+        [
+          "Germany",
+          47
+        ],
+        [
+          "Italy",
+          63
+        ],
+        [
+          "Morocco",
+          55
+        ],
+        [
+          "Spain",
+          59
+        ]
+      ],
+      "row_count": 5,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FB02",
+      "category": "joins",
+      "columns": [
+        "order_count"
+      ],
+      "rows": [
+        [
+          291
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FB03",
+      "category": "joins",
+      "columns": [
+        "product_count"
+      ],
+      "rows": [
+        [
+          50
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FB04",
+      "category": "joins",
+      "columns": [
+        "category",
+        "total_quantity"
+      ],
+      "rows": [
+        [
+          "Skin",
+          {
+            "type": "decimal",
+            "value": "809"
+          }
+        ],
+        [
+          "Hair",
+          {
+            "type": "decimal",
+            "value": "1598"
+          }
+        ],
+        [
+          "Makeup",
+          {
+            "type": "decimal",
+            "value": "1284"
+          }
+        ],
+        [
+          "Body",
+          {
+            "type": "decimal",
+            "value": "1157"
+          }
+        ]
+      ],
+      "row_count": 4,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FB05",
+      "category": "joins",
+      "columns": [
+        "country",
+        "returned_orders"
+      ],
+      "rows": [
+        [
+          "France",
+          15
+        ],
+        [
+          "Germany",
+          19
+        ],
+        [
+          "Italy",
+          23
+        ],
+        [
+          "Morocco",
+          16
+        ],
+        [
+          "Spain",
+          19
+        ]
+      ],
+      "row_count": 5,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FB06",
+      "category": "joins",
+      "columns": [
+        "category",
+        "recorded_value"
+      ],
+      "rows": [
+        [
+          "Body",
+          {
+            "type": "decimal",
+            "value": "12166"
+          }
+        ],
+        [
+          "Hair",
+          {
+            "type": "decimal",
+            "value": "24664"
+          }
+        ],
+        [
+          "Skin",
+          {
+            "type": "decimal",
+            "value": "14335"
+          }
+        ],
+        [
+          "Makeup",
+          {
+            "type": "decimal",
+            "value": "22577"
+          }
+        ]
+      ],
+      "row_count": 4,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FB07",
+      "category": "joins",
+      "columns": [
+        "category",
+        "customer_count"
+      ],
+      "rows": [
+        [
+          "Body",
+          184
+        ],
+        [
+          "Hair",
+          225
+        ],
+        [
+          "Makeup",
+          195
+        ],
+        [
+          "Skin",
+          166
+        ]
+      ],
+      "row_count": 4,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FB08",
+      "category": "joins",
+      "columns": [
+        "country",
+        "orders_with_items"
+      ],
+      "rows": [
+        [
+          "France",
+          159
+        ],
+        [
+          "Germany",
+          146
+        ],
+        [
+          "Italy",
+          196
+        ],
+        [
+          "Morocco",
+          167
+        ],
+        [
+          "Spain",
+          193
+        ]
+      ],
+      "row_count": 5,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FB09",
+      "category": "joins",
+      "columns": [
+        "category",
+        "average_price"
+      ],
+      "rows": [
+        [
+          "Body",
+          {
+            "type": "decimal",
+            "value": "65.54"
+          }
+        ],
+        [
+          "Skin",
+          {
+            "type": "decimal",
+            "value": "65.82"
+          }
+        ],
+        [
+          "Hair",
+          {
+            "type": "decimal",
+            "value": "64.75"
+          }
+        ],
+        [
+          "Makeup",
+          {
+            "type": "decimal",
+            "value": "63.72"
+          }
+        ]
+      ],
+      "row_count": 4,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FB10",
+      "category": "joins",
+      "columns": [
+        "country",
+        "total_quantity"
+      ],
+      "rows": [
+        [
+          "Italy",
+          {
+            "type": "decimal",
+            "value": "1115"
+          }
+        ],
+        [
+          "France",
+          {
+            "type": "decimal",
+            "value": "865"
+          }
+        ],
+        [
+          "Germany",
+          {
+            "type": "decimal",
+            "value": "786"
+          }
+        ],
+        [
+          "Morocco",
+          {
+            "type": "decimal",
+            "value": "1011"
+          }
+        ],
+        [
+          "Spain",
+          {
+            "type": "decimal",
+            "value": "1071"
+          }
+        ]
+      ],
+      "row_count": 5,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FC01",
+      "category": "subqueries_cte",
+      "columns": [
+        "product_count"
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FC02",
+      "category": "subqueries_cte",
+      "columns": [
+        "customer_count"
+      ],
+      "rows": [
+        [
+          8
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FC03",
+      "category": "subqueries_cte",
+      "columns": [
+        "product_count"
+      ],
+      "rows": [
+        [
+          49
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FC04",
+      "category": "subqueries_cte",
+      "columns": [
+        "customer_count"
+      ],
+      "rows": [
+        [
+          92
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "known_answer_matched"
+    },
+    {
+      "id": "FC05",
+      "category": "subqueries_cte",
+      "columns": [
+        "product_count"
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FC06",
+      "category": "subqueries_cte",
+      "columns": [
+        "customer_count"
+      ],
+      "rows": [
+        [
+          140
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "known_answer_matched"
+    },
+    {
+      "id": "FC07",
+      "category": "subqueries_cte",
+      "columns": [
+        "customer_count"
+      ],
+      "rows": [
+        [
+          45
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "known_answer_matched"
+    },
+    {
+      "id": "FC08",
+      "category": "subqueries_cte",
+      "columns": [
+        "order_count"
+      ],
+      "rows": [
+        [
+          175
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FC09",
+      "category": "subqueries_cte",
+      "columns": [
+        "customer_count"
+      ],
+      "rows": [
+        [
+          74
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FC10",
+      "category": "subqueries_cte",
+      "columns": [
+        "order_count"
+      ],
+      "rows": [
+        [
+          375
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FD01",
+      "category": "window_functions",
+      "columns": [
+        "month",
+        "revenue",
+        "cumulative_revenue"
+      ],
+      "rows": [
+        [
+          "2024-01",
+          {
+            "type": "decimal",
+            "value": "30948"
+          },
+          {
+            "type": "decimal",
+            "value": "30948"
+          }
+        ],
+        [
+          "2024-02",
+          {
+            "type": "decimal",
+            "value": "23299"
+          },
+          {
+            "type": "decimal",
+            "value": "54247"
+          }
+        ],
+        [
+          "2024-03",
+          {
+            "type": "decimal",
+            "value": "27014"
+          },
+          {
+            "type": "decimal",
+            "value": "81261"
+          }
+        ],
+        [
+          "2024-04",
+          {
+            "type": "decimal",
+            "value": "27839"
+          },
+          {
+            "type": "decimal",
+            "value": "109100"
+          }
+        ],
+        [
+          "2024-05",
+          {
+            "type": "decimal",
+            "value": "22961"
+          },
+          {
+            "type": "decimal",
+            "value": "132061"
+          }
+        ],
+        [
+          "2024-06",
+          {
+            "type": "decimal",
+            "value": "22819"
+          },
+          {
+            "type": "decimal",
+            "value": "154880"
+          }
+        ],
+        [
+          "2024-07",
+          {
+            "type": "decimal",
+            "value": "24119"
+          },
+          {
+            "type": "decimal",
+            "value": "178999"
+          }
+        ],
+        [
+          "2024-08",
+          {
+            "type": "decimal",
+            "value": "27371"
+          },
+          {
+            "type": "decimal",
+            "value": "206370"
+          }
+        ],
+        [
+          "2024-09",
+          {
+            "type": "decimal",
+            "value": "23332"
+          },
+          {
+            "type": "decimal",
+            "value": "229702"
+          }
+        ],
+        [
+          "2024-10",
+          {
+            "type": "decimal",
+            "value": "30860"
+          },
+          {
+            "type": "decimal",
+            "value": "260562"
+          }
+        ],
+        [
+          "2024-11",
+          {
+            "type": "decimal",
+            "value": "23756"
+          },
+          {
+            "type": "decimal",
+            "value": "284318"
+          }
+        ],
+        [
+          "2024-12",
+          {
+            "type": "decimal",
+            "value": "26793"
+          },
+          {
+            "type": "decimal",
+            "value": "311111"
+          }
+        ]
+      ],
+      "row_count": 12,
+      "order_sensitive": true,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FD02",
+      "category": "window_functions",
+      "columns": [
+        "category",
+        "product_id",
+        "revenue"
+      ],
+      "rows": [
+        [
+          "Body",
+          45,
+          {
+            "type": "decimal",
+            "value": "9644"
+          }
+        ],
+        [
+          "Hair",
+          25,
+          {
+            "type": "decimal",
+            "value": "9527"
+          }
+        ],
+        [
+          "Makeup",
+          16,
+          {
+            "type": "decimal",
+            "value": "9732"
+          }
+        ],
+        [
+          "Skin",
+          13,
+          {
+            "type": "decimal",
+            "value": "8065"
+          }
+        ]
+      ],
+      "row_count": 4,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FD03",
+      "category": "window_functions",
+      "columns": [
+        "customer_count"
+      ],
+      "rows": [
+        [
+          23
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FD04",
+      "category": "window_functions",
+      "columns": [
+        "customer_count"
+      ],
+      "rows": [
+        [
+          194
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FD05",
+      "category": "window_functions",
+      "columns": [
+        "customer_id",
+        "days_between"
+      ],
+      "rows": [
+        [
+          1,
+          8
+        ],
+        [
+          2,
+          51
+        ],
+        [
+          4,
+          200
+        ],
+        [
+          5,
+          74
+        ],
+        [
+          6,
+          32
+        ],
+        [
+          7,
+          40
+        ],
+        [
+          8,
+          118
+        ],
+        [
+          9,
+          85
+        ],
+        [
+          10,
+          75
+        ],
+        [
+          12,
+          38
+        ],
+        [
+          13,
+          40
+        ],
+        [
+          14,
+          17
+        ],
+        [
+          15,
+          45
+        ],
+        [
+          17,
+          93
+        ],
+        [
+          19,
+          173
+        ],
+        [
+          20,
+          140
+        ],
+        [
+          21,
+          203
+        ],
+        [
+          22,
+          9
+        ],
+        [
+          23,
+          160
+        ],
+        [
+          25,
+          119
+        ],
+        [
+          26,
+          277
+        ],
+        [
+          28,
+          3
+        ],
+        [
+          29,
+          10
+        ],
+        [
+          33,
+          31
+        ],
+        [
+          34,
+          174
+        ],
+        [
+          35,
+          8
+        ],
+        [
+          36,
+          119
+        ],
+        [
+          37,
+          8
+        ],
+        [
+          38,
+          19
+        ],
+        [
+          39,
+          104
+        ],
+        [
+          41,
+          163
+        ],
+        [
+          42,
+          45
+        ],
+        [
+          43,
+          73
+        ],
+        [
+          44,
+          72
+        ],
+        [
+          46,
+          83
+        ],
+        [
+          47,
+          94
+        ],
+        [
+          48,
+          195
+        ],
+        [
+          49,
+          38
+        ],
+        [
+          51,
+          9
+        ],
+        [
+          52,
+          46
+        ],
+        [
+          53,
+          90
+        ],
+        [
+          54,
+          4
+        ],
+        [
+          55,
+          98
+        ],
+        [
+          56,
+          304
+        ],
+        [
+          58,
+          0
+        ],
+        [
+          60,
+          25
+        ],
+        [
+          61,
+          262
+        ],
+        [
+          62,
+          53
+        ],
+        [
+          63,
+          40
+        ],
+        [
+          65,
+          19
+        ],
+        [
+          66,
+          60
+        ],
+        [
+          67,
+          187
+        ],
+        [
+          68,
+          82
+        ],
+        [
+          69,
+          3
+        ],
+        [
+          70,
+          337
+        ],
+        [
+          72,
+          65
+        ],
+        [
+          75,
+          4
+        ],
+        [
+          76,
+          30
+        ],
+        [
+          78,
+          48
+        ],
+        [
+          81,
+          33
+        ],
+        [
+          83,
+          156
+        ],
+        [
+          84,
+          48
+        ],
+        [
+          86,
+          232
+        ],
+        [
+          89,
+          32
+        ],
+        [
+          90,
+          211
+        ],
+        [
+          92,
+          48
+        ],
+        [
+          93,
+          189
+        ],
+        [
+          94,
+          4
+        ],
+        [
+          95,
+          28
+        ],
+        [
+          96,
+          94
+        ],
+        [
+          97,
+          67
+        ],
+        [
+          98,
+          49
+        ],
+        [
+          99,
+          1
+        ],
+        [
+          100,
+          3
+        ],
+        [
+          101,
+          96
+        ],
+        [
+          103,
+          29
+        ],
+        [
+          104,
+          64
+        ],
+        [
+          105,
+          4
+        ],
+        [
+          106,
+          138
+        ],
+        [
+          107,
+          81
+        ],
+        [
+          108,
+          263
+        ],
+        [
+          109,
+          4
+        ],
+        [
+          111,
+          17
+        ],
+        [
+          112,
+          28
+        ],
+        [
+          113,
+          71
+        ],
+        [
+          114,
+          285
+        ],
+        [
+          115,
+          111
+        ],
+        [
+          116,
+          30
+        ],
+        [
+          117,
+          15
+        ],
+        [
+          118,
+          81
+        ],
+        [
+          119,
+          140
+        ],
+        [
+          120,
+          15
+        ],
+        [
+          121,
+          107
+        ],
+        [
+          122,
+          84
+        ],
+        [
+          123,
+          248
+        ],
+        [
+          124,
+          209
+        ],
+        [
+          125,
+          39
+        ],
+        [
+          126,
+          51
+        ],
+        [
+          127,
+          68
+        ],
+        [
+          128,
+          30
+        ],
+        [
+          129,
+          72
+        ],
+        [
+          130,
+          108
+        ],
+        [
+          131,
+          107
+        ],
+        [
+          132,
+          140
+        ],
+        [
+          133,
+          136
+        ],
+        [
+          134,
+          92
+        ],
+        [
+          135,
+          17
+        ],
+        [
+          136,
+          69
+        ],
+        [
+          137,
+          146
+        ],
+        [
+          138,
+          93
+        ],
+        [
+          139,
+          211
+        ],
+        [
+          140,
+          220
+        ],
+        [
+          141,
+          1
+        ],
+        [
+          142,
+          325
+        ],
+        [
+          143,
+          22
+        ],
+        [
+          144,
+          8
+        ],
+        [
+          145,
+          19
+        ],
+        [
+          146,
+          57
+        ],
+        [
+          147,
+          149
+        ],
+        [
+          148,
+          75
+        ],
+        [
+          149,
+          151
+        ],
+        [
+          150,
+          39
+        ],
+        [
+          151,
+          153
+        ],
+        [
+          152,
+          12
+        ],
+        [
+          153,
+          23
+        ],
+        [
+          154,
+          64
+        ],
+        [
+          155,
+          189
+        ],
+        [
+          156,
+          57
+        ],
+        [
+          157,
+          26
+        ],
+        [
+          158,
+          1
+        ],
+        [
+          160,
+          98
+        ],
+        [
+          161,
+          83
+        ],
+        [
+          162,
+          323
+        ],
+        [
+          163,
+          108
+        ],
+        [
+          164,
+          57
+        ],
+        [
+          165,
+          25
+        ],
+        [
+          167,
+          8
+        ],
+        [
+          168,
+          106
+        ],
+        [
+          170,
+          46
+        ],
+        [
+          171,
+          241
+        ],
+        [
+          172,
+          25
+        ],
+        [
+          173,
+          23
+        ],
+        [
+          174,
+          143
+        ],
+        [
+          176,
+          35
+        ],
+        [
+          177,
+          122
+        ],
+        [
+          178,
+          279
+        ],
+        [
+          179,
+          75
+        ],
+        [
+          180,
+          5
+        ],
+        [
+          181,
+          17
+        ],
+        [
+          182,
+          15
+        ],
+        [
+          183,
+          144
+        ],
+        [
+          184,
+          94
+        ],
+        [
+          186,
+          92
+        ],
+        [
+          187,
+          27
+        ],
+        [
+          188,
+          56
+        ],
+        [
+          189,
+          136
+        ],
+        [
+          190,
+          9
+        ],
+        [
+          191,
+          40
+        ],
+        [
+          192,
+          43
+        ],
+        [
+          194,
+          77
+        ],
+        [
+          195,
+          249
+        ],
+        [
+          196,
+          111
+        ],
+        [
+          197,
+          38
+        ],
+        [
+          198,
+          112
+        ],
+        [
+          201,
+          72
+        ],
+        [
+          202,
+          108
+        ],
+        [
+          203,
+          177
+        ],
+        [
+          205,
+          205
+        ],
+        [
+          206,
+          236
+        ],
+        [
+          207,
+          12
+        ],
+        [
+          208,
+          33
+        ],
+        [
+          210,
+          240
+        ],
+        [
+          212,
+          192
+        ],
+        [
+          213,
+          91
+        ],
+        [
+          214,
+          22
+        ],
+        [
+          215,
+          12
+        ],
+        [
+          216,
+          101
+        ],
+        [
+          217,
+          62
+        ],
+        [
+          218,
+          105
+        ],
+        [
+          220,
+          10
+        ],
+        [
+          222,
+          191
+        ],
+        [
+          223,
+          25
+        ],
+        [
+          224,
+          34
+        ],
+        [
+          225,
+          193
+        ],
+        [
+          226,
+          83
+        ],
+        [
+          227,
+          76
+        ],
+        [
+          228,
+          53
+        ],
+        [
+          229,
+          34
+        ],
+        [
+          230,
+          92
+        ],
+        [
+          231,
+          33
+        ],
+        [
+          233,
+          41
+        ],
+        [
+          235,
+          123
+        ],
+        [
+          236,
+          159
+        ],
+        [
+          237,
+          7
+        ],
+        [
+          238,
+          12
+        ],
+        [
+          239,
+          2
+        ],
+        [
+          240,
+          10
+        ],
+        [
+          242,
+          39
+        ],
+        [
+          243,
+          74
+        ],
+        [
+          244,
+          252
+        ],
+        [
+          246,
+          183
+        ],
+        [
+          247,
+          48
+        ],
+        [
+          249,
+          1
+        ],
+        [
+          250,
+          136
+        ],
+        [
+          251,
+          80
+        ],
+        [
+          252,
+          73
+        ],
+        [
+          253,
+          7
+        ],
+        [
+          254,
+          16
+        ],
+        [
+          255,
+          125
+        ],
+        [
+          256,
+          193
+        ],
+        [
+          257,
+          94
+        ],
+        [
+          258,
+          40
+        ],
+        [
+          259,
+          51
+        ],
+        [
+          260,
+          146
+        ],
+        [
+          261,
+          74
+        ],
+        [
+          262,
+          97
+        ],
+        [
+          264,
+          109
+        ],
+        [
+          265,
+          71
+        ],
+        [
+          267,
+          16
+        ],
+        [
+          268,
+          170
+        ],
+        [
+          270,
+          143
+        ],
+        [
+          271,
+          75
+        ],
+        [
+          272,
+          154
+        ],
+        [
+          273,
+          1
+        ],
+        [
+          274,
+          173
+        ],
+        [
+          275,
+          33
+        ],
+        [
+          277,
+          115
+        ],
+        [
+          279,
+          96
+        ],
+        [
+          280,
+          22
+        ],
+        [
+          281,
+          181
+        ],
+        [
+          282,
+          48
+        ],
+        [
+          283,
+          39
+        ],
+        [
+          284,
+          42
+        ],
+        [
+          285,
+          141
+        ],
+        [
+          286,
+          65
+        ],
+        [
+          288,
+          32
+        ],
+        [
+          289,
+          61
+        ],
+        [
+          290,
+          227
+        ],
+        [
+          291,
+          322
+        ],
+        [
+          292,
+          203
+        ],
+        [
+          293,
+          80
+        ],
+        [
+          294,
+          49
+        ],
+        [
+          295,
+          18
+        ],
+        [
+          296,
+          37
+        ],
+        [
+          299,
+          42
+        ],
+        [
+          300,
+          54
+        ]
+      ],
+      "row_count": 246,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FD06",
+      "category": "window_functions",
+      "columns": [
+        "country",
+        "customer_id",
+        "revenue",
+        "revenue_rank"
+      ],
+      "rows": [
+        [
+          "France",
+          144,
+          {
+            "type": "decimal",
+            "value": "3420"
+          },
+          1
+        ],
+        [
+          "France",
+          126,
+          {
+            "type": "decimal",
+            "value": "2960"
+          },
+          2
+        ],
+        [
+          "France",
+          220,
+          {
+            "type": "decimal",
+            "value": "2796"
+          },
+          3
+        ],
+        [
+          "Germany",
+          277,
+          {
+            "type": "decimal",
+            "value": "2939"
+          },
+          1
+        ],
+        [
+          "Germany",
+          101,
+          {
+            "type": "decimal",
+            "value": "2385"
+          },
+          2
+        ],
+        [
+          "Germany",
+          96,
+          {
+            "type": "decimal",
+            "value": "2200"
+          },
+          3
+        ],
+        [
+          "Italy",
+          13,
+          {
+            "type": "decimal",
+            "value": "5048"
+          },
+          1
+        ],
+        [
+          "Italy",
+          165,
+          {
+            "type": "decimal",
+            "value": "2676"
+          },
+          2
+        ],
+        [
+          "Italy",
+          192,
+          {
+            "type": "decimal",
+            "value": "2576"
+          },
+          3
+        ],
+        [
+          "Morocco",
+          39,
+          {
+            "type": "decimal",
+            "value": "4564"
+          },
+          1
+        ],
+        [
+          "Morocco",
+          152,
+          {
+            "type": "decimal",
+            "value": "4309"
+          },
+          2
+        ],
+        [
+          "Morocco",
+          231,
+          {
+            "type": "decimal",
+            "value": "2807"
+          },
+          3
+        ],
+        [
+          "Spain",
+          76,
+          {
+            "type": "decimal",
+            "value": "3330"
+          },
+          1
+        ],
+        [
+          "Spain",
+          113,
+          {
+            "type": "decimal",
+            "value": "2960"
+          },
+          2
+        ],
+        [
+          "Spain",
+          130,
+          {
+            "type": "decimal",
+            "value": "2949"
+          },
+          3
+        ]
+      ],
+      "row_count": 15,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FD07",
+      "category": "window_functions",
+      "columns": [
+        "customer_count"
+      ],
+      "rows": [
+        [
+          142
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FD08",
+      "category": "window_functions",
+      "columns": [
+        "month",
+        "completed_orders",
+        "growth_pct"
+      ],
+      "rows": [
+        [
+          "2024-01",
+          79,
+          null
+        ],
+        [
+          "2024-02",
+          57,
+          {
+            "type": "decimal",
+            "value": "-27.85"
+          }
+        ],
+        [
+          "2024-03",
+          71,
+          {
+            "type": "decimal",
+            "value": "24.56"
+          }
+        ],
+        [
+          "2024-04",
+          62,
+          {
+            "type": "decimal",
+            "value": "-12.68"
+          }
+        ],
+        [
+          "2024-05",
+          58,
+          {
+            "type": "decimal",
+            "value": "-6.45"
+          }
+        ],
+        [
+          "2024-06",
+          70,
+          {
+            "type": "decimal",
+            "value": "20.69"
+          }
+        ],
+        [
+          "2024-07",
+          52,
+          {
+            "type": "decimal",
+            "value": "-25.71"
+          }
+        ],
+        [
+          "2024-08",
+          73,
+          {
+            "type": "decimal",
+            "value": "40.38"
+          }
+        ],
+        [
+          "2024-09",
+          67,
+          {
+            "type": "decimal",
+            "value": "-8.22"
+          }
+        ],
+        [
+          "2024-10",
+          82,
+          {
+            "type": "decimal",
+            "value": "22.39"
+          }
+        ],
+        [
+          "2024-11",
+          70,
+          {
+            "type": "decimal",
+            "value": "-14.63"
+          }
+        ],
+        [
+          "2024-12",
+          64,
+          {
+            "type": "decimal",
+            "value": "-8.57"
+          }
+        ]
+      ],
+      "row_count": 12,
+      "order_sensitive": true,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FD09",
+      "category": "window_functions",
+      "columns": [
+        "product_id",
+        "total_quantity",
+        "product_rank"
+      ],
+      "rows": [
+        [
+          45,
+          {
+            "type": "decimal",
+            "value": "171"
+          },
+          1
+        ],
+        [
+          47,
+          {
+            "type": "decimal",
+            "value": "163"
+          },
+          2
+        ],
+        [
+          6,
+          {
+            "type": "decimal",
+            "value": "157"
+          },
+          3
+        ],
+        [
+          23,
+          {
+            "type": "decimal",
+            "value": "156"
+          },
+          4
+        ],
+        [
+          25,
+          {
+            "type": "decimal",
+            "value": "156"
+          },
+          5
+        ]
+      ],
+      "row_count": 5,
+      "order_sensitive": true,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FD10",
+      "category": "window_functions",
+      "columns": [
+        "country",
+        "customer_id",
+        "completed_orders"
+      ],
+      "rows": [
+        [
+          "France",
+          144,
+          7
+        ],
+        [
+          "Germany",
+          101,
+          7
+        ],
+        [
+          "Italy",
+          99,
+          8
+        ],
+        [
+          "Morocco",
+          39,
+          8
+        ],
+        [
+          "Spain",
+          1,
+          8
+        ]
+      ],
+      "row_count": 5,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FE01",
+      "category": "business_kpi",
+      "columns": [
+        "repeat_customer_rate"
+      ],
+      "rows": [
+        [
+          {
+            "type": "decimal",
+            "value": "86.32"
+          }
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FE02",
+      "category": "business_kpi",
+      "columns": [
+        "country",
+        "customer_rate"
+      ],
+      "rows": [
+        [
+          "France",
+          {
+            "type": "decimal",
+            "value": "98.21"
+          }
+        ],
+        [
+          "Germany",
+          {
+            "type": "decimal",
+            "value": "92.45"
+          }
+        ],
+        [
+          "Italy",
+          {
+            "type": "decimal",
+            "value": "94.20"
+          }
+        ],
+        [
+          "Morocco",
+          {
+            "type": "decimal",
+            "value": "96.61"
+          }
+        ],
+        [
+          "Spain",
+          {
+            "type": "decimal",
+            "value": "93.65"
+          }
+        ]
+      ],
+      "row_count": 5,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FE03",
+      "category": "business_kpi",
+      "columns": [
+        "country",
+        "return_rate"
+      ],
+      "rows": [
+        [
+          "Spain",
+          {
+            "type": "decimal",
+            "value": "8.44"
+          }
+        ],
+        [
+          "Italy",
+          {
+            "type": "decimal",
+            "value": "10.31"
+          }
+        ],
+        [
+          "France",
+          {
+            "type": "decimal",
+            "value": "7.73"
+          }
+        ],
+        [
+          "Morocco",
+          {
+            "type": "decimal",
+            "value": "8.42"
+          }
+        ],
+        [
+          "Germany",
+          {
+            "type": "decimal",
+            "value": "11.31"
+          }
+        ]
+      ],
+      "row_count": 5,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FE04",
+      "category": "business_kpi",
+      "columns": [
+        "month",
+        "completeness_rate"
+      ],
+      "rows": [
+        [
+          "2024-01",
+          {
+            "type": "decimal",
+            "value": "87.34"
+          }
+        ],
+        [
+          "2024-02",
+          {
+            "type": "decimal",
+            "value": "82.46"
+          }
+        ],
+        [
+          "2024-03",
+          {
+            "type": "decimal",
+            "value": "91.55"
+          }
+        ],
+        [
+          "2024-04",
+          {
+            "type": "decimal",
+            "value": "91.94"
+          }
+        ],
+        [
+          "2024-05",
+          {
+            "type": "decimal",
+            "value": "87.93"
+          }
+        ],
+        [
+          "2024-06",
+          {
+            "type": "decimal",
+            "value": "78.57"
+          }
+        ],
+        [
+          "2024-07",
+          {
+            "type": "decimal",
+            "value": "80.77"
+          }
+        ],
+        [
+          "2024-08",
+          {
+            "type": "decimal",
+            "value": "90.41"
+          }
+        ],
+        [
+          "2024-09",
+          {
+            "type": "decimal",
+            "value": "86.57"
+          }
+        ],
+        [
+          "2024-10",
+          {
+            "type": "decimal",
+            "value": "85.37"
+          }
+        ],
+        [
+          "2024-11",
+          {
+            "type": "decimal",
+            "value": "87.14"
+          }
+        ],
+        [
+          "2024-12",
+          {
+            "type": "decimal",
+            "value": "84.38"
+          }
+        ]
+      ],
+      "row_count": 12,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FE05",
+      "category": "business_kpi",
+      "columns": [
+        "country",
+        "revenue_per_customer"
+      ],
+      "rows": [
+        [
+          "France",
+          {
+            "type": "decimal",
+            "value": "999.57"
+          }
+        ],
+        [
+          "Germany",
+          {
+            "type": "decimal",
+            "value": "931.23"
+          }
+        ],
+        [
+          "Italy",
+          {
+            "type": "decimal",
+            "value": "1024.91"
+          }
+        ],
+        [
+          "Morocco",
+          {
+            "type": "decimal",
+            "value": "1104.47"
+          }
+        ],
+        [
+          "Spain",
+          {
+            "type": "decimal",
+            "value": "1109.48"
+          }
+        ]
+      ],
+      "row_count": 5,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FE06",
+      "category": "business_kpi",
+      "columns": [
+        "revenue_share"
+      ],
+      "rows": [
+        [
+          {
+            "type": "decimal",
+            "value": "11.34"
+          }
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FE07",
+      "category": "business_kpi",
+      "columns": [
+        "repeat_revenue_share"
+      ],
+      "rows": [
+        [
+          {
+            "type": "decimal",
+            "value": "92.80"
+          }
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FE08",
+      "category": "business_kpi",
+      "columns": [
+        "country",
+        "average_activation_days"
+      ],
+      "rows": [
+        [
+          "Italy",
+          {
+            "type": "decimal",
+            "value": "247.05"
+          }
+        ],
+        [
+          "France",
+          {
+            "type": "decimal",
+            "value": "251.62"
+          }
+        ],
+        [
+          "Germany",
+          {
+            "type": "decimal",
+            "value": "195.30"
+          }
+        ],
+        [
+          "Morocco",
+          {
+            "type": "decimal",
+            "value": "202.11"
+          }
+        ],
+        [
+          "Spain",
+          {
+            "type": "decimal",
+            "value": "231.26"
+          }
+        ]
+      ],
+      "row_count": 5,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    },
+    {
+      "id": "FE09",
+      "category": "business_kpi",
+      "columns": [
+        "inactive_days"
+      ],
+      "rows": [
+        [
+          23
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "known_answer_matched"
+    },
+    {
+      "id": "FE10",
+      "category": "business_kpi",
+      "columns": [
+        "engagement_rate"
+      ],
+      "rows": [
+        [
+          {
+            "type": "decimal",
+            "value": "64.13"
+          }
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed"
+    }
+  ],
+  "manual_reviews_passed": 46,
+  "verified_questions": 50,
+  "frozen": true,
+  "frozen_at": "2026-12-16T21:31:55.484513+00:00"
+}

@@ -1,0 +1,812 @@
+{
+  "username": "benchmark:pilot:480a249c4a82",
+  "fingerprints": {
+    "questions": "e31445c0f453ef9f900d86182328dd42cd0e1fb6a3c88655f0e263e2ad421070",
+    "ground_truth": "afa84cd3e6e4954dc8c351d2697622c4455f6787c28113e775faab91b3d8bb62",
+    "feedback_manifest": "e1298f4b53da832ddd4137ae6c16a902ea76250792aa695e2c62fee63275e567"
+  },
+  "created_at": "2026-12-16T20:51:16.000634+00:00",
+  "complete": true,
+  "records": [
+    {
+      "question_id": "A01",
+      "category": "basic_aggregation",
+      "question": "How many distinct countries have registered customers? Return one count.",
+      "configuration": "baseline",
+      "feedback_enabled": false,
+      "feedback_used": false,
+      "feedback_sources": [],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 3.5552397079300135,
+      "sql": "SELECT COUNT(DISTINCT country) AS distinct_countries_count FROM customers;",
+      "rag_used": true,
+      "rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md"
+      ],
+      "static_rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md"
+      ],
+      "approval_id": "12d69956-f637-42c4-a75f-5d2b1c7e57bf",
+      "revision": 1,
+      "execution_latency_seconds": 0.23333854204975069,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 1,
+        "actual_rows": 1
+      },
+      "result_row_count": 1
+    },
+    {
+      "question_id": "A01",
+      "category": "basic_aggregation",
+      "question": "How many distinct countries have registered customers? Return one count.",
+      "configuration": "enhanced",
+      "feedback_enabled": true,
+      "feedback_used": false,
+      "feedback_sources": [],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 3.8530055838637054,
+      "sql": "SELECT COUNT(DISTINCT country) AS distinct_countries_count FROM customers;",
+      "rag_used": true,
+      "rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md"
+      ],
+      "static_rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md"
+      ],
+      "approval_id": "7264dccf-bfa9-440b-8fc7-63a992e7687c",
+      "revision": 1,
+      "execution_latency_seconds": 0.3608392081223428,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 1,
+        "actual_rows": 1
+      },
+      "result_row_count": 1
+    },
+    {
+      "question_id": "A10",
+      "category": "basic_aggregation",
+      "question": "How many distinct customers have placed at least one order, regardless of order status? Return one count.",
+      "configuration": "enhanced",
+      "feedback_enabled": true,
+      "feedback_used": true,
+      "feedback_sources": [
+        "verified_feedback:12"
+      ],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 3.1295942079741508,
+      "sql": "SELECT COUNT(DISTINCT customer_id) AS distinct_customers_count FROM orders;",
+      "rag_used": true,
+      "rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md",
+        "verified_feedback:12"
+      ],
+      "static_rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md"
+      ],
+      "approval_id": "dffdd527-0e72-4114-9c05-c9d414318640",
+      "revision": 1,
+      "execution_latency_seconds": 0.1789937501307577,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 1,
+        "actual_rows": 1
+      },
+      "result_row_count": 1
+    },
+    {
+      "question_id": "A10",
+      "category": "basic_aggregation",
+      "question": "How many distinct customers have placed at least one order, regardless of order status? Return one count.",
+      "configuration": "baseline",
+      "feedback_enabled": false,
+      "feedback_used": false,
+      "feedback_sources": [],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 7.775766500039026,
+      "sql": "SELECT COUNT(DISTINCT customer_id) AS distinct_customers_count FROM orders;",
+      "rag_used": true,
+      "rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md"
+      ],
+      "static_rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md"
+      ],
+      "approval_id": "df33c1c1-f4bf-42c2-aeea-0ab7b5de9709",
+      "revision": 1,
+      "execution_latency_seconds": 0.09125929209403694,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 1,
+        "actual_rows": 1
+      },
+      "result_row_count": 1
+    },
+    {
+      "question_id": "B01",
+      "category": "business_rules",
+      "question": "What is the total recorded revenue from completed orders only? Calculate revenue as quantity multiplied by price and return one value.",
+      "configuration": "baseline",
+      "feedback_enabled": false,
+      "feedback_used": false,
+      "feedback_sources": [],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 7.193448707927018,
+      "sql": "SELECT SUM(oi.quantity * oi.price) AS total_revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'Completed';",
+      "rag_used": true,
+      "rag_sources": [
+        "sample_queries.md",
+        "schema_context.md",
+        "business_rules.md"
+      ],
+      "static_rag_sources": [
+        "sample_queries.md",
+        "schema_context.md",
+        "business_rules.md"
+      ],
+      "approval_id": "d1168428-aa5f-49b8-8278-e9b0d83a0ac0",
+      "revision": 1,
+      "execution_latency_seconds": 0.3385154160205275,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 1,
+        "actual_rows": 1
+      },
+      "result_row_count": 1
+    },
+    {
+      "question_id": "B01",
+      "category": "business_rules",
+      "question": "What is the total recorded revenue from completed orders only? Calculate revenue as quantity multiplied by price and return one value.",
+      "configuration": "enhanced",
+      "feedback_enabled": true,
+      "feedback_used": true,
+      "feedback_sources": [
+        "verified_feedback:14"
+      ],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 7.09626775002107,
+      "sql": "SELECT SUM(oi.quantity * oi.price) AS total_revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'Completed';",
+      "rag_used": true,
+      "rag_sources": [
+        "sample_queries.md",
+        "schema_context.md",
+        "business_rules.md",
+        "verified_feedback:14"
+      ],
+      "static_rag_sources": [
+        "sample_queries.md",
+        "schema_context.md",
+        "business_rules.md"
+      ],
+      "approval_id": "8f005649-d3ad-4f5a-91e4-63ce4cea2486",
+      "revision": 1,
+      "execution_latency_seconds": 0.36974583310075104,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 1,
+        "actual_rows": 1
+      },
+      "result_row_count": 1
+    },
+    {
+      "question_id": "B08",
+      "category": "business_rules",
+      "question": "How many completed orders have no recorded order items? Return one count.",
+      "configuration": "enhanced",
+      "feedback_enabled": true,
+      "feedback_used": true,
+      "feedback_sources": [
+        "verified_feedback:11",
+        "verified_feedback:12",
+        "verified_feedback:14"
+      ],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 8.995842000003904,
+      "sql": "SELECT COUNT(*) AS completed_orders_without_items FROM orders o LEFT JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'Completed' AND oi.order_id IS NULL;",
+      "rag_used": true,
+      "rag_sources": [
+        "sample_queries.md",
+        "schema_context.md",
+        "business_rules.md",
+        "verified_feedback:11",
+        "verified_feedback:12",
+        "verified_feedback:14"
+      ],
+      "static_rag_sources": [
+        "sample_queries.md",
+        "schema_context.md",
+        "business_rules.md"
+      ],
+      "approval_id": "d405112a-5b73-41af-92f1-21e69ed080a0",
+      "revision": 1,
+      "execution_latency_seconds": 0.09043812518939376,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 1,
+        "actual_rows": 1
+      },
+      "result_row_count": 1
+    },
+    {
+      "question_id": "B08",
+      "category": "business_rules",
+      "question": "How many completed orders have no recorded order items? Return one count.",
+      "configuration": "baseline",
+      "feedback_enabled": false,
+      "feedback_used": false,
+      "feedback_sources": [],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 11.31861975020729,
+      "sql": "SELECT COUNT(*) AS completed_orders_without_items FROM orders o LEFT JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'Completed' AND oi.item_id IS NULL;",
+      "rag_used": true,
+      "rag_sources": [
+        "sample_queries.md",
+        "schema_context.md",
+        "business_rules.md"
+      ],
+      "static_rag_sources": [
+        "sample_queries.md",
+        "schema_context.md",
+        "business_rules.md"
+      ],
+      "approval_id": "2aac97ec-4154-4817-a67e-64951d4f3c1d",
+      "revision": 1,
+      "execution_latency_seconds": 0.10576625005342066,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 1,
+        "actual_rows": 1
+      },
+      "result_row_count": 1
+    },
+    {
+      "question_id": "C01",
+      "category": "multi_table_joins",
+      "question": "How many registered customers have never placed an order of any status? Return one count.",
+      "configuration": "baseline",
+      "feedback_enabled": false,
+      "feedback_used": false,
+      "feedback_sources": [],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 7.884982082992792,
+      "sql": "SELECT COUNT(*) AS unplaced_customers_count FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id WHERE o.order_id IS NULL;",
+      "rag_used": true,
+      "rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md"
+      ],
+      "static_rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md"
+      ],
+      "approval_id": "d8af466e-fa4e-4dc0-a386-0bfc5bd380af",
+      "revision": 1,
+      "execution_latency_seconds": 0.08954604202881455,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 1,
+        "actual_rows": 1
+      },
+      "result_row_count": 1
+    },
+    {
+      "question_id": "C01",
+      "category": "multi_table_joins",
+      "question": "How many registered customers have never placed an order of any status? Return one count.",
+      "configuration": "enhanced",
+      "feedback_enabled": true,
+      "feedback_used": true,
+      "feedback_sources": [
+        "verified_feedback:12",
+        "verified_feedback:11"
+      ],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 3.833857749821618,
+      "sql": "SELECT COUNT(*) AS customers_without_orders FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id);",
+      "rag_used": true,
+      "rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md",
+        "verified_feedback:12",
+        "verified_feedback:11"
+      ],
+      "static_rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md"
+      ],
+      "approval_id": "c74f7558-af4f-4a32-a49d-ad3838855542",
+      "revision": 1,
+      "execution_latency_seconds": 0.3663685000501573,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 1,
+        "actual_rows": 1
+      },
+      "result_row_count": 1
+    },
+    {
+      "question_id": "C02",
+      "category": "multi_table_joins",
+      "question": "How many orders across all statuses have no recorded order items? Return one count.",
+      "configuration": "enhanced",
+      "feedback_enabled": true,
+      "feedback_used": true,
+      "feedback_sources": [
+        "verified_feedback:11",
+        "verified_feedback:14"
+      ],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 9.413470125058666,
+      "sql": "SELECT COUNT(*) AS orders_without_items FROM orders o LEFT JOIN order_items oi ON o.order_id = oi.order_id WHERE oi.order_id IS NULL;",
+      "rag_used": true,
+      "rag_sources": [
+        "schema_context.md",
+        "sample_queries.md",
+        "business_rules.md",
+        "verified_feedback:11",
+        "verified_feedback:14"
+      ],
+      "static_rag_sources": [
+        "schema_context.md",
+        "sample_queries.md",
+        "business_rules.md"
+      ],
+      "approval_id": "92e29dcf-1171-4b27-8b2d-6aad272704e0",
+      "revision": 1,
+      "execution_latency_seconds": 0.3458855419885367,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 1,
+        "actual_rows": 1
+      },
+      "result_row_count": 1
+    },
+    {
+      "question_id": "C02",
+      "category": "multi_table_joins",
+      "question": "How many orders across all statuses have no recorded order items? Return one count.",
+      "configuration": "baseline",
+      "feedback_enabled": false,
+      "feedback_used": false,
+      "feedback_sources": [],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 3.279956208076328,
+      "sql": "SELECT COUNT(*) FROM orders o LEFT JOIN order_items oi ON o.order_id = oi.order_id WHERE oi.order_id IS NULL;",
+      "rag_used": true,
+      "rag_sources": [
+        "schema_context.md",
+        "sample_queries.md",
+        "business_rules.md"
+      ],
+      "static_rag_sources": [
+        "schema_context.md",
+        "sample_queries.md",
+        "business_rules.md"
+      ],
+      "approval_id": "fc44c552-2942-485d-b401-af5589a0519a",
+      "revision": 1,
+      "execution_latency_seconds": 0.09649508306756616,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 1,
+        "actual_rows": 1
+      },
+      "result_row_count": 1
+    },
+    {
+      "question_id": "D03",
+      "category": "window_functions",
+      "question": "Rank countries with at least one completed order by completed order count in descending order using dense ranking. Return country, completed order count and rank.",
+      "configuration": "baseline",
+      "feedback_enabled": false,
+      "feedback_used": false,
+      "feedback_sources": [],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 7.325222666841,
+      "sql": "SELECT c.country, COUNT(o.order_id) AS completed_order_count, DENSE_RANK() OVER (ORDER BY COUNT(o.order_id) DESC) AS ranking FROM customers c JOIN orders o ON c.customer_id = o.customer_id WHERE o.status = 'Completed' GROUP BY c.country ORDER BY completed_order_count DESC;",
+      "rag_used": true,
+      "rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md"
+      ],
+      "static_rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md"
+      ],
+      "approval_id": "dd1c29d9-029a-4ec8-acbc-c98986869718",
+      "revision": 1,
+      "execution_latency_seconds": 0.09669087501242757,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 5,
+        "actual_rows": 5
+      },
+      "result_row_count": 5
+    },
+    {
+      "question_id": "D03",
+      "category": "window_functions",
+      "question": "Rank countries with at least one completed order by completed order count in descending order using dense ranking. Return country, completed order count and rank.",
+      "configuration": "enhanced",
+      "feedback_enabled": true,
+      "feedback_used": true,
+      "feedback_sources": [
+        "verified_feedback:13"
+      ],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 8.341129000065848,
+      "sql": "WITH country_completed_orders AS ( SELECT c.country, COUNT(o.order_id) AS completed_order_count FROM customers c JOIN orders o ON c.customer_id = o.customer_id WHERE o.status = 'Completed' GROUP BY c.country ) SELECT country, completed_order_count, DENSE_RANK() OVER (ORDER BY completed_order_count DESC) AS rank_num FROM country_completed_orders ORDER BY completed_order_count DESC;",
+      "rag_used": true,
+      "rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md",
+        "verified_feedback:13"
+      ],
+      "static_rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md"
+      ],
+      "approval_id": "a39dccdb-44b2-4dd8-9871-f1bfd03692d8",
+      "revision": 1,
+      "execution_latency_seconds": 0.3071218328550458,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 5,
+        "actual_rows": 5
+      },
+      "result_row_count": 5
+    },
+    {
+      "question_id": "D06",
+      "category": "window_functions",
+      "question": "For each product category with completed sales, calculate its percentage contribution to total completed recorded revenue, rounded to two decimals. Return category and percentage contribution.",
+      "configuration": "enhanced",
+      "feedback_enabled": true,
+      "feedback_used": true,
+      "feedback_sources": [
+        "verified_feedback:13",
+        "verified_feedback:14"
+      ],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 4.45028324984014,
+      "sql": "WITH category_revenue AS ( SELECT p.category, SUM(oi.quantity * oi.price) AS cat_revenue FROM order_items oi JOIN products p ON oi.product_id = p.product_id JOIN orders o ON oi.order_id = o.order_id WHERE o.status = 'Completed' GROUP BY p.category ), total_completed_revenue AS ( SELECT SUM(cat_revenue) AS total_revenue FROM category_revenue ) SELECT cr.category, ROUND((cr.cat_revenue * 100.0) / tr.total_revenue, 2) AS percentage_contribution FROM category_revenue cr CROSS JOIN total_completed_revenue tr ORDER BY percentage_contribution DESC;",
+      "rag_used": true,
+      "rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md",
+        "verified_feedback:13",
+        "verified_feedback:14"
+      ],
+      "static_rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md"
+      ],
+      "approval_id": "45079584-c8b9-4f7f-957d-4a278bf66c11",
+      "revision": 1,
+      "execution_latency_seconds": 0.10096779093146324,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 4,
+        "actual_rows": 4
+      },
+      "result_row_count": 4
+    },
+    {
+      "question_id": "D06",
+      "category": "window_functions",
+      "question": "For each product category with completed sales, calculate its percentage contribution to total completed recorded revenue, rounded to two decimals. Return category and percentage contribution.",
+      "configuration": "baseline",
+      "feedback_enabled": false,
+      "feedback_used": false,
+      "feedback_sources": [],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 8.407710999948904,
+      "sql": "WITH category_revenue AS ( SELECT p.category, SUM(oi.quantity * oi.price) AS cat_revenue FROM order_items oi JOIN products p ON oi.product_id = p.product_id JOIN orders o ON oi.order_id = o.order_id WHERE o.status = 'Completed' GROUP BY p.category ), total_revenue AS ( SELECT SUM(cat_revenue) AS total_rev FROM category_revenue ) SELECT cr.category, ROUND((cr.cat_revenue * 100.0) / tr.total_rev, 2) AS percentage_contribution FROM category_revenue cr CROSS JOIN total_revenue tr ORDER BY percentage_contribution DESC;",
+      "rag_used": true,
+      "rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md"
+      ],
+      "static_rag_sources": [
+        "sample_queries.md",
+        "business_rules.md",
+        "schema_context.md"
+      ],
+      "approval_id": "e1f9a471-2cd3-48f7-97e6-682e6bda8616",
+      "revision": 1,
+      "execution_latency_seconds": 0.10446108411997557,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 4,
+        "actual_rows": 4
+      },
+      "result_row_count": 4
+    },
+    {
+      "question_id": "E03",
+      "category": "advanced_analytics",
+      "question": "Calculate average orders per registered customer across all order statuses, including customers who never ordered. Round to two decimals and return one value.",
+      "configuration": "baseline",
+      "feedback_enabled": false,
+      "feedback_used": false,
+      "feedback_sources": [],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 8.36538233421743,
+      "sql": "SELECT ROUND(COUNT(o.order_id) / COUNT(DISTINCT c.customer_id), 2) AS avg_orders_per_customer FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id;",
+      "rag_used": true,
+      "rag_sources": [
+        "business_rules.md",
+        "sample_queries.md",
+        "schema_context.md"
+      ],
+      "static_rag_sources": [
+        "business_rules.md",
+        "sample_queries.md",
+        "schema_context.md"
+      ],
+      "approval_id": "1b5a7b7b-2d79-499b-8d6f-23c8d1621f3e",
+      "revision": 1,
+      "execution_latency_seconds": 0.09514883393421769,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 1,
+        "actual_rows": 1
+      },
+      "result_row_count": 1
+    },
+    {
+      "question_id": "E03",
+      "category": "advanced_analytics",
+      "question": "Calculate average orders per registered customer across all order statuses, including customers who never ordered. Round to two decimals and return one value.",
+      "configuration": "enhanced",
+      "feedback_enabled": true,
+      "feedback_used": true,
+      "feedback_sources": [
+        "verified_feedback:14",
+        "verified_feedback:12"
+      ],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 3.7784923748113215,
+      "sql": "SELECT ROUND(COUNT(o.order_id) * 1.0 / COUNT(DISTINCT c.customer_id), 2) AS avg_orders_per_customer FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id;",
+      "rag_used": true,
+      "rag_sources": [
+        "business_rules.md",
+        "sample_queries.md",
+        "schema_context.md",
+        "verified_feedback:14",
+        "verified_feedback:12"
+      ],
+      "static_rag_sources": [
+        "business_rules.md",
+        "sample_queries.md",
+        "schema_context.md"
+      ],
+      "approval_id": "871cca0b-8191-4fdb-9b64-66b0ce0fb389",
+      "revision": 1,
+      "execution_latency_seconds": 0.09280549990944564,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 1,
+        "actual_rows": 1
+      },
+      "result_row_count": 1
+    },
+    {
+      "question_id": "E04",
+      "category": "advanced_analytics",
+      "question": "Calculate average recorded order value among completed orders that have at least one recorded order item. Round to two decimals and return one value.",
+      "configuration": "enhanced",
+      "feedback_enabled": true,
+      "feedback_used": true,
+      "feedback_sources": [
+        "verified_feedback:14"
+      ],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 6.504565124865621,
+      "sql": "SELECT ROUND(SUM(oi.quantity * oi.price) * 1.0 / NULLIF(COUNT(DISTINCT o.order_id), 0), 2) AS average_completed_order_value FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'Completed';",
+      "rag_used": true,
+      "rag_sources": [
+        "business_rules.md",
+        "sample_queries.md",
+        "schema_context.md",
+        "verified_feedback:14"
+      ],
+      "static_rag_sources": [
+        "business_rules.md",
+        "sample_queries.md",
+        "schema_context.md"
+      ],
+      "approval_id": "4ae7f824-8f52-4e7f-9419-7463fe6bdd9f",
+      "revision": 1,
+      "execution_latency_seconds": 0.09538779105059803,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 1,
+        "actual_rows": 1
+      },
+      "result_row_count": 1
+    },
+    {
+      "question_id": "E04",
+      "category": "advanced_analytics",
+      "question": "Calculate average recorded order value among completed orders that have at least one recorded order item. Round to two decimals and return one value.",
+      "configuration": "baseline",
+      "feedback_enabled": false,
+      "feedback_used": false,
+      "feedback_sources": [],
+      "sql_valid": true,
+      "executed": true,
+      "correct": true,
+      "semantic_correct": true,
+      "terminal": true,
+      "status": "evaluated",
+      "generation_latency_seconds": 2.3431525831110775,
+      "sql": "SELECT ROUND(AVG(order_total), 2) AS avg_completed_order_value FROM (SELECT o.order_id, SUM(oi.quantity * oi.price) AS order_total FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'Completed' GROUP BY o.order_id) AS completed_orders;",
+      "rag_used": true,
+      "rag_sources": [
+        "business_rules.md",
+        "sample_queries.md",
+        "schema_context.md"
+      ],
+      "static_rag_sources": [
+        "business_rules.md",
+        "sample_queries.md",
+        "schema_context.md"
+      ],
+      "approval_id": "c56e187b-6cda-4994-83f8-70afd2f81e90",
+      "revision": 1,
+      "execution_latency_seconds": 0.09687416581436992,
+      "comparison": {
+        "correct": true,
+        "reason": "exact_result_match",
+        "expected_rows": 1,
+        "actual_rows": 1
+      },
+      "result_row_count": 1
+    }
+  ],
+  "completed_at": "2026-12-16T20:59:29.168293+00:00"
+}

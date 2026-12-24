@@ -1,0 +1,107 @@
+{
+  "version": "1.0",
+  "organization": "BizIntel AI Demo Enterprise",
+  "policy_type": "synthetic_internal_business_definitions",
+  "policies": [
+    {
+      "id": "P01",
+      "metric": "active_customer_rate",
+      "definition": "Percentage of registered customers with at least one completed order during the final 90 calendar days of the dataset.",
+      "reference_date": "Maximum order_date",
+      "window_days": 90,
+      "denominator": "All registered customers"
+    },
+    {
+      "id": "P02",
+      "metric": "qualified_customer_rate",
+      "minimum_completed_orders": 3,
+      "denominator": "All registered customers"
+    },
+    {
+      "id": "P03",
+      "metric": "high_value_customer",
+      "minimum_completed_spending": 2000,
+      "revenue_formula": "quantity * price",
+      "order_status": "Completed"
+    },
+    {
+      "id": "P04",
+      "metric": "loyal_customer_percentage",
+      "minimum_completed_orders": 5,
+      "denominator": "All registered customers"
+    },
+    {
+      "id": "P05",
+      "metric": "dormant_customer",
+      "definition": "Previously ordering customer with no orders of any status during the final 90 calendar days.",
+      "reference_date": "Maximum order_date",
+      "window_days": 90
+    },
+    {
+      "id": "P06",
+      "metric": "revenue_at_risk",
+      "included_statuses": [
+        "Cancelled",
+        "Returned"
+      ],
+      "formula": "SUM(quantity * price)"
+    },
+    {
+      "id": "P07",
+      "metric": "fulfillment_completeness",
+      "numerator": "Distinct completed orders containing recorded items",
+      "denominator": "All completed orders"
+    },
+    {
+      "id": "P08",
+      "metric": "effective_average_order_value",
+      "numerator": "Total recorded completed revenue",
+      "denominator": "Distinct completed orders containing recorded items"
+    },
+    {
+      "id": "P09",
+      "metric": "customer_activation_time",
+      "definition": "Calendar days from registration to first completed order",
+      "population": "Customers with at least one completed order"
+    },
+    {
+      "id": "P10",
+      "metric": "product_reliability_score",
+      "numerator": "Distinct completed orders containing the product",
+      "denominator": "All distinct orders containing the product"
+    },
+    {
+      "id": "P11",
+      "metric": "customer_retention_rate",
+      "numerator": "Previous calendar month completed-order customers also completing an order in the current calendar month",
+      "denominator": "Previous calendar month completed-order customers"
+    },
+    {
+      "id": "P12",
+      "metric": "repeat_purchase_revenue",
+      "minimum_completed_orders": 2,
+      "definition": "All recorded completed revenue from qualifying customers"
+    },
+    {
+      "id": "P13",
+      "metric": "customer_concentration_risk",
+      "top_customers": 10,
+      "ranking": "Completed revenue descending, customer_id ascending",
+      "numerator": "Completed revenue from the top ten customers",
+      "denominator": "Total completed revenue"
+    },
+    {
+      "id": "P14",
+      "metric": "quality_adjusted_order_rate",
+      "numerator": "Distinct completed orders containing recorded items",
+      "denominator": "All orders"
+    },
+    {
+      "id": "P15",
+      "metric": "cross_category_engagement",
+      "minimum_distinct_categories": 3,
+      "order_status": "Completed",
+      "denominator": "All customers with at least one completed order"
+    }
+  ]
+}

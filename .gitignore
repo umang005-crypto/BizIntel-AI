@@ -1,0 +1,68 @@
+venv/
+__pycache__/
+.pytest_cache/
+.pytest_tmp/
+.env
+*.pyc
+charts/
+exports/
+.cache/
+requirements.txt.txt
+screenshots/
+langchain_integration_files/
+rag/vector_index/
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# Python environments
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Operating system and IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Development backups
+*.bak
+*.backup
+*.old
+*_backup.py
+*_before_*.py
+*.tmp
+*.log
+
+# Generated RAG index
+rag/vector_index/
+
+# Local experimental snapshots
+evaluation/snapshots/
+evaluation/results/feedback_manifest_interrupted_*.json
+
+# Local database artifacts
+*.sqlite
+*.sqlite3
+*.db
+
+# Generated test artifacts
+test_revenue_chart.html
+
+# Local benchmark ownership metadata
+evaluation/results/feedback_manifest.json

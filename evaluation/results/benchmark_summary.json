@@ -1,0 +1,443 @@
+{
+  "benchmark": "BizIntel AI Pilot A/B",
+  "total_attempts": 20,
+  "baseline": {
+    "total_questions": 10,
+    "valid_queries": 10,
+    "executed_queries": 10,
+    "correct_queries": 10,
+    "semantic_correct_queries": 10,
+    "semantic_reviewed_queries": 10,
+    "jointly_correct_queries": 10,
+    "sql_validity_rate": 100.0,
+    "execution_success_rate": 100.0,
+    "execution_accuracy": 100.0,
+    "semantic_accuracy": 100.0,
+    "joint_accuracy": 100.0,
+    "semantic_accuracy_reviewed_only": 100.0,
+    "feedback_retrieval_coverage": 0.0,
+    "human_rejection_rate": 0.0,
+    "generation_latency_seconds": {
+      "observations": 10,
+      "mean": 6.745,
+      "median": 7.55,
+      "minimum": 2.343,
+      "maximum": 11.319
+    },
+    "execution_latency_seconds": {
+      "observations": 10,
+      "mean": 0.135,
+      "median": 0.097,
+      "minimum": 0.09,
+      "maximum": 0.339
+    },
+    "status_distribution": {
+      "evaluated": 10
+    }
+  },
+  "enhanced": {
+    "total_questions": 10,
+    "valid_queries": 10,
+    "executed_queries": 10,
+    "correct_queries": 10,
+    "semantic_correct_queries": 10,
+    "semantic_reviewed_queries": 10,
+    "jointly_correct_queries": 10,
+    "sql_validity_rate": 100.0,
+    "execution_success_rate": 100.0,
+    "execution_accuracy": 100.0,
+    "semantic_accuracy": 100.0,
+    "joint_accuracy": 100.0,
+    "semantic_accuracy_reviewed_only": 100.0,
+    "feedback_retrieval_coverage": 90.0,
+    "human_rejection_rate": 0.0,
+    "generation_latency_seconds": {
+      "observations": 10,
+      "mean": 5.94,
+      "median": 5.477,
+      "minimum": 3.13,
+      "maximum": 9.413
+    },
+    "execution_latency_seconds": {
+      "observations": 10,
+      "mean": 0.231,
+      "median": 0.243,
+      "minimum": 0.09,
+      "maximum": 0.37
+    },
+    "status_distribution": {
+      "evaluated": 10
+    }
+  },
+  "accuracy_improvement_pp": 0.0,
+  "relative_error_reduction_pct": null,
+  "paired_outcomes": {
+    "both_correct": [
+      "A01",
+      "A10",
+      "B01",
+      "B08",
+      "C01",
+      "C02",
+      "D03",
+      "D06",
+      "E03",
+      "E04"
+    ],
+    "both_incorrect": [],
+    "improved": [],
+    "regressed": []
+  },
+  "category_metrics": {
+    "advanced_analytics": {
+      "baseline": {
+        "total_questions": 2,
+        "valid_queries": 2,
+        "executed_queries": 2,
+        "correct_queries": 2,
+        "semantic_correct_queries": 2,
+        "semantic_reviewed_queries": 2,
+        "jointly_correct_queries": 2,
+        "sql_validity_rate": 100.0,
+        "execution_success_rate": 100.0,
+        "execution_accuracy": 100.0,
+        "semantic_accuracy": 100.0,
+        "joint_accuracy": 100.0,
+        "semantic_accuracy_reviewed_only": 100.0,
+        "feedback_retrieval_coverage": 0.0,
+        "human_rejection_rate": 0.0,
+        "generation_latency_seconds": {
+          "observations": 2,
+          "mean": 5.354,
+          "median": 5.354,
+          "minimum": 2.343,
+          "maximum": 8.365
+        },
+        "execution_latency_seconds": {
+          "observations": 2,
+          "mean": 0.096,
+          "median": 0.096,
+          "minimum": 0.095,
+          "maximum": 0.097
+        },
+        "status_distribution": {
+          "evaluated": 2
+        }
+      },
+      "enhanced": {
+        "total_questions": 2,
+        "valid_queries": 2,
+        "executed_queries": 2,
+        "correct_queries": 2,
+        "semantic_correct_queries": 2,
+        "semantic_reviewed_queries": 2,
+        "jointly_correct_queries": 2,
+        "sql_validity_rate": 100.0,
+        "execution_success_rate": 100.0,
+        "execution_accuracy": 100.0,
+        "semantic_accuracy": 100.0,
+        "joint_accuracy": 100.0,
+        "semantic_accuracy_reviewed_only": 100.0,
+        "feedback_retrieval_coverage": 100.0,
+        "human_rejection_rate": 0.0,
+        "generation_latency_seconds": {
+          "observations": 2,
+          "mean": 5.142,
+          "median": 5.142,
+          "minimum": 3.778,
+          "maximum": 6.505
+        },
+        "execution_latency_seconds": {
+          "observations": 2,
+          "mean": 0.094,
+          "median": 0.094,
+          "minimum": 0.093,
+          "maximum": 0.095
+        },
+        "status_distribution": {
+          "evaluated": 2
+        }
+      }
+    },
+    "basic_aggregation": {
+      "baseline": {
+        "total_questions": 2,
+        "valid_queries": 2,
+        "executed_queries": 2,
+        "correct_queries": 2,
+        "semantic_correct_queries": 2,
+        "semantic_reviewed_queries": 2,
+        "jointly_correct_queries": 2,
+        "sql_validity_rate": 100.0,
+        "execution_success_rate": 100.0,
+        "execution_accuracy": 100.0,
+        "semantic_accuracy": 100.0,
+        "joint_accuracy": 100.0,
+        "semantic_accuracy_reviewed_only": 100.0,
+        "feedback_retrieval_coverage": 0.0,
+        "human_rejection_rate": 0.0,
+        "generation_latency_seconds": {
+          "observations": 2,
+          "mean": 5.666,
+          "median": 5.666,
+          "minimum": 3.555,
+          "maximum": 7.776
+        },
+        "execution_latency_seconds": {
+          "observations": 2,
+          "mean": 0.162,
+          "median": 0.162,
+          "minimum": 0.091,
+          "maximum": 0.233
+        },
+        "status_distribution": {
+          "evaluated": 2
+        }
+      },
+      "enhanced": {
+        "total_questions": 2,
+        "valid_queries": 2,
+        "executed_queries": 2,
+        "correct_queries": 2,
+        "semantic_correct_queries": 2,
+        "semantic_reviewed_queries": 2,
+        "jointly_correct_queries": 2,
+        "sql_validity_rate": 100.0,
+        "execution_success_rate": 100.0,
+        "execution_accuracy": 100.0,
+        "semantic_accuracy": 100.0,
+        "joint_accuracy": 100.0,
+        "semantic_accuracy_reviewed_only": 100.0,
+        "feedback_retrieval_coverage": 50.0,
+        "human_rejection_rate": 0.0,
+        "generation_latency_seconds": {
+          "observations": 2,
+          "mean": 3.491,
+          "median": 3.491,
+          "minimum": 3.13,
+          "maximum": 3.853
+        },
+        "execution_latency_seconds": {
+          "observations": 2,
+          "mean": 0.27,
+          "median": 0.27,
+          "minimum": 0.179,
+          "maximum": 0.361
+        },
+        "status_distribution": {
+          "evaluated": 2
+        }
+      }
+    },
+    "business_rules": {
+      "baseline": {
+        "total_questions": 2,
+        "valid_queries": 2,
+        "executed_queries": 2,
+        "correct_queries": 2,
+        "semantic_correct_queries": 2,
+        "semantic_reviewed_queries": 2,
+        "jointly_correct_queries": 2,
+        "sql_validity_rate": 100.0,
+        "execution_success_rate": 100.0,
+        "execution_accuracy": 100.0,
+        "semantic_accuracy": 100.0,
+        "joint_accuracy": 100.0,
+        "semantic_accuracy_reviewed_only": 100.0,
+        "feedback_retrieval_coverage": 0.0,
+        "human_rejection_rate": 0.0,
+        "generation_latency_seconds": {
+          "observations": 2,
+          "mean": 9.256,
+          "median": 9.256,
+          "minimum": 7.193,
+          "maximum": 11.319
+        },
+        "execution_latency_seconds": {
+          "observations": 2,
+          "mean": 0.222,
+          "median": 0.222,
+          "minimum": 0.106,
+          "maximum": 0.339
+        },
+        "status_distribution": {
+          "evaluated": 2
+        }
+      },
+      "enhanced": {
+        "total_questions": 2,
+        "valid_queries": 2,
+        "executed_queries": 2,
+        "correct_queries": 2,
+        "semantic_correct_queries": 2,
+        "semantic_reviewed_queries": 2,
+        "jointly_correct_queries": 2,
+        "sql_validity_rate": 100.0,
+        "execution_success_rate": 100.0,
+        "execution_accuracy": 100.0,
+        "semantic_accuracy": 100.0,
+        "joint_accuracy": 100.0,
+        "semantic_accuracy_reviewed_only": 100.0,
+        "feedback_retrieval_coverage": 100.0,
+        "human_rejection_rate": 0.0,
+        "generation_latency_seconds": {
+          "observations": 2,
+          "mean": 8.046,
+          "median": 8.046,
+          "minimum": 7.096,
+          "maximum": 8.996
+        },
+        "execution_latency_seconds": {
+          "observations": 2,
+          "mean": 0.23,
+          "median": 0.23,
+          "minimum": 0.09,
+          "maximum": 0.37
+        },
+        "status_distribution": {
+          "evaluated": 2
+        }
+      }
+    },
+    "multi_table_joins": {
+      "baseline": {
+        "total_questions": 2,
+        "valid_queries": 2,
+        "executed_queries": 2,
+        "correct_queries": 2,
+        "semantic_correct_queries": 2,
+        "semantic_reviewed_queries": 2,
+        "jointly_correct_queries": 2,
+        "sql_validity_rate": 100.0,
+        "execution_success_rate": 100.0,
+        "execution_accuracy": 100.0,
+        "semantic_accuracy": 100.0,
+        "joint_accuracy": 100.0,
+        "semantic_accuracy_reviewed_only": 100.0,
+        "feedback_retrieval_coverage": 0.0,
+        "human_rejection_rate": 0.0,
+        "generation_latency_seconds": {
+          "observations": 2,
+          "mean": 5.582,
+          "median": 5.582,
+          "minimum": 3.28,
+          "maximum": 7.885
+        },
+        "execution_latency_seconds": {
+          "observations": 2,
+          "mean": 0.093,
+          "median": 0.093,
+          "minimum": 0.09,
+          "maximum": 0.096
+        },
+        "status_distribution": {
+          "evaluated": 2
+        }
+      },
+      "enhanced": {
+        "total_questions": 2,
+        "valid_queries": 2,
+        "executed_queries": 2,
+        "correct_queries": 2,
+        "semantic_correct_queries": 2,
+        "semantic_reviewed_queries": 2,
+        "jointly_correct_queries": 2,
+        "sql_validity_rate": 100.0,
+        "execution_success_rate": 100.0,
+        "execution_accuracy": 100.0,
+        "semantic_accuracy": 100.0,
+        "joint_accuracy": 100.0,
+        "semantic_accuracy_reviewed_only": 100.0,
+        "feedback_retrieval_coverage": 100.0,
+        "human_rejection_rate": 0.0,
+        "generation_latency_seconds": {
+          "observations": 2,
+          "mean": 6.624,
+          "median": 6.624,
+          "minimum": 3.834,
+          "maximum": 9.413
+        },
+        "execution_latency_seconds": {
+          "observations": 2,
+          "mean": 0.356,
+          "median": 0.356,
+          "minimum": 0.346,
+          "maximum": 0.366
+        },
+        "status_distribution": {
+          "evaluated": 2
+        }
+      }
+    },
+    "window_functions": {
+      "baseline": {
+        "total_questions": 2,
+        "valid_queries": 2,
+        "executed_queries": 2,
+        "correct_queries": 2,
+        "semantic_correct_queries": 2,
+        "semantic_reviewed_queries": 2,
+        "jointly_correct_queries": 2,
+        "sql_validity_rate": 100.0,
+        "execution_success_rate": 100.0,
+        "execution_accuracy": 100.0,
+        "semantic_accuracy": 100.0,
+        "joint_accuracy": 100.0,
+        "semantic_accuracy_reviewed_only": 100.0,
+        "feedback_retrieval_coverage": 0.0,
+        "human_rejection_rate": 0.0,
+        "generation_latency_seconds": {
+          "observations": 2,
+          "mean": 7.866,
+          "median": 7.866,
+          "minimum": 7.325,
+          "maximum": 8.408
+        },
+        "execution_latency_seconds": {
+          "observations": 2,
+          "mean": 0.101,
+          "median": 0.101,
+          "minimum": 0.097,
+          "maximum": 0.104
+        },
+        "status_distribution": {
+          "evaluated": 2
+        }
+      },
+      "enhanced": {
+        "total_questions": 2,
+        "valid_queries": 2,
+        "executed_queries": 2,
+        "correct_queries": 2,
+        "semantic_correct_queries": 2,
+        "semantic_reviewed_queries": 2,
+        "jointly_correct_queries": 2,
+        "sql_validity_rate": 100.0,
+        "execution_success_rate": 100.0,
+        "execution_accuracy": 100.0,
+        "semantic_accuracy": 100.0,
+        "joint_accuracy": 100.0,
+        "semantic_accuracy_reviewed_only": 100.0,
+        "feedback_retrieval_coverage": 100.0,
+        "human_rejection_rate": 0.0,
+        "generation_latency_seconds": {
+          "observations": 2,
+          "mean": 6.396,
+          "median": 6.396,
+          "minimum": 4.45,
+          "maximum": 8.341
+        },
+        "execution_latency_seconds": {
+          "observations": 2,
+          "mean": 0.204,
+          "median": 0.204,
+          "minimum": 0.101,
+          "maximum": 0.307
+        },
+        "status_distribution": {
+          "evaluated": 2
+        }
+      }
+    }
+  }
+}
