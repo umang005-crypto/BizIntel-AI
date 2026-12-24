@@ -495,6 +495,7 @@ def validate_or_correct_sql(
     return corrected_sql
 
 
+
 def execute_with_correction(
     generator: SQLGenerator,
     question: str,
@@ -503,6 +504,7 @@ def execute_with_correction(
     """
     Execute SQL and attempt one correction pass if execution fails.
     """
+    raise RuntimeError('Automatic SQL execution is disabled. Use the human-approved execution workflow.')
 
     try:
         columns, result = execute_sql(sql)
@@ -634,6 +636,107 @@ def build_success_response(
     }
 
 
+def generate_sql_for_review(
+    question: str,
+    conversation_history: str = "",
+    *,
+    feedback_username: str = "",
+    use_verified_feedback: bool = False,
+) -> Dict[str, Any]:
+    """
+    Generate and validate SQL for human review.
+
+    This function must never execute generated SQL.
+    """
+
+    # Step 1: Validate the question
+    if not question or not question.strip():
+        return error_response(
+            "Please enter a valid business question."
+        )
+
+    question = normalize_question(question)
+
+    # Step 2: Block unsafe intent
+    if is_unsafe_user_intent(question):
+        return error_response(
+            "Only read-only analytics questions are allowed."
+        )
+
+    # Step 3: Check business relevance
+    if not is_business_query(question):
+        return error_response(
+            "This question is not related to available business data."
+        )
+
+    # Step 4: Generate SQL using Gemini and RAG
+    try:
+        generator = SQLGenerator()
+
+        sql = generator.generate_sql(
+            question,
+            conversation_history,
+            use_live_db=True,
+            feedback_username=feedback_username,
+            use_verified_feedback=use_verified_feedback,
+            allow_predefined_fallback=False,
+        )
+
+    except Exception:
+        logger.exception("SQL generation failed")
+
+        return error_response(
+            "Unable to generate SQL for this question."
+        )
+
+    # Step 5: Validate proposed SQL
+    allowed_tables = [
+        "customers",
+        "products",
+        "orders",
+        "order_items",
+    ]
+
+    is_valid, validation_message = validate_sql(
+        sql,
+        allowed_tables=allowed_tables,
+    )
+
+    if not is_valid:
+        return error_response(
+            f"SQL validation failed: {validation_message}"
+        )
+
+    # Step 6: Return SQL without executing it
+    return {
+        "status": "pending_approval",
+        "question": question,
+        "sql": sql,
+        "validation": {
+            "passed": True,
+            "message": validation_message,
+        },
+        "rag_used": getattr(
+            generator, "last_rag_used", False
+        ),
+        "rag_sources": getattr(
+            generator, "last_rag_sources", []
+        ),
+        "feedback_used": getattr(
+            generator, "last_feedback_used", False
+        ),
+        "feedback_sources": getattr(
+            generator, "last_feedback_sources", []
+        ),
+        "static_rag_sources": getattr(
+            generator, "last_static_rag_sources", []
+        ),
+        "executed": False,
+        "requires_approval": True,
+    }
+
+
+
 def process_question(
     question: str,
     conversation_history_override: Optional[str] = None,
@@ -642,6 +745,7 @@ def process_question(
     """
     Run the full analytics workflow for one user question.
     """
+    raise RuntimeError('Legacy query processing is disabled. Generate a SQL proposal and obtain human approval first.')
 
     if not question or not question.strip():
         return error_response("Please enter a valid business question.")

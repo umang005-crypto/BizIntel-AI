@@ -12,6 +12,4 @@ if errorlevel 1 (
   echo Move the incompatible venv aside, then run setup_windows.cmd.
   exit /b 1
 )
-"venv\Scripts\python.exe" -m database.migrate
-if errorlevel 1 exit /b %errorlevel%
-"venv\Scripts\python.exe" -m uvicorn api.main:app --reload
+"venv\Scripts\python.exe" -m uvicorn api.main:app --host 127.0.0.1 --port 8000

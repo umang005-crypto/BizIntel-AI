@@ -1,0 +1,37 @@
+[
+    {
+        "id": "R01",
+        "question": "What is the total recorded order value associated with returned orders?",
+        "sql": "SELECT SUM(oi.quantity * oi.price) AS returned_order_value FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'Returned';",
+        "explanation": "Status-specific recorded order value requires joining orders with order_items and applying the requested order status filter. Monetary value is calculated as quantity multiplied by price. Returned order value should not be described as completed sales revenue.",
+        "known_answer": [[35816]]
+    },
+    {
+        "id": "R02",
+        "question": "How many cancelled orders have no recorded order items?",
+        "sql": "SELECT COUNT(*) AS cancelled_orders_without_items FROM orders o LEFT JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'Cancelled' AND oi.order_id IS NULL;",
+        "explanation": "Use a LEFT JOIN followed by an IS NULL condition on the joined order item key to identify missing child records. Apply the requested order status filter to the orders table. An INNER JOIN would incorrectly exclude orders without items.",
+        "known_answer": [[20]]
+    },
+    {
+        "id": "R03",
+        "question": "How many registered customers have never placed a completed order?",
+        "sql": "SELECT COUNT(*) AS customers_without_completed_orders FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id AND o.status = 'Completed');",
+        "explanation": "The registered customer population must include customers without any orders. NOT EXISTS identifies customers with no matching completed order. Customers with only cancelled or returned orders also satisfy this condition.",
+        "known_answer": null
+    },
+    {
+        "id": "R04",
+        "question": "Rank product categories by total recorded quantity across all order statuses using dense ranking. Return category, quantity and rank.",
+        "sql": "WITH category_quantity AS (SELECT p.category, SUM(oi.quantity) AS total_quantity FROM products p JOIN order_items oi ON p.product_id = oi.product_id GROUP BY p.category) SELECT category, total_quantity, DENSE_RANK() OVER (ORDER BY total_quantity DESC) AS category_rank FROM category_quantity;",
+        "explanation": "Aggregate the requested metric at the required business dimension before applying DENSE_RANK. Equal metric values must receive equal ranks without gaps. Quantity and monetary revenue are different metrics.",
+        "known_answer": null
+    },
+    {
+        "id": "R05",
+        "question": "Calculate average recorded order value among cancelled orders containing at least one recorded item. Round to two decimals.",
+        "sql": "SELECT ROUND(SUM(oi.quantity * oi.price) * 1.0 / NULLIF(COUNT(DISTINCT o.order_id), 0), 2) AS average_cancelled_order_value FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'Cancelled';",
+        "explanation": "Average recorded order value is total recorded monetary value divided by the number of distinct qualifying orders, not the number of order items. Use the requested status filter and NULLIF to protect against division by zero. Missing item records must not automatically be interpreted as zero-value transactions.",
+        "known_answer": [[456.94]]
+    }
+]

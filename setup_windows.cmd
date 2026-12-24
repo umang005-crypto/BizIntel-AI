@@ -41,7 +41,11 @@ if not exist ".env" (
 )
 
 echo.
-echo Setup complete.
+echo Python environment setup complete.
+echo Initialize MySQL using database/schema.sql.
+echo Configure database permissions and .env credentials.
+echo Load demo data and build the RAG index.
+echo See docs/OPERATIONS.md for instructions.
 echo Start the backend with: run_backend.cmd
 echo Start the frontend in a second terminal with: run_frontend.cmd
 exit /b 0

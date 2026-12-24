@@ -1,19 +1,29 @@
+
 import pandas as pd
 import sys
 from pathlib import Path
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 
 if __package__ in (None, ""):
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    sys.path.insert(
+        0, str(Path(__file__).resolve().parent.parent)
+    )
 
-from practice.config import DB_HOST, DB_NAME, DB_PASSWORD, DB_PORT, DB_USER
+from practice.config import (
+    DB_HOST,
+    DB_NAME,
+    DB_PASSWORD,
+    DB_PORT,
+    DB_USER,
+)
 
 DATA_DIR = Path(__file__).resolve().parent
 
+# MySQL database connection
 engine = create_engine(
     URL.create(
-        "postgresql+psycopg2",
+        "mysql+pymysql",
         username=DB_USER,
         password=DB_PASSWORD,
         host=DB_HOST,
@@ -22,14 +32,66 @@ engine = create_engine(
     )
 )
 
-customers = pd.read_csv(DATA_DIR / "customers.csv")
-products = pd.read_csv(DATA_DIR / "products.csv")
-orders = pd.read_csv(DATA_DIR / "orders.csv", parse_dates=["order_date"])
-order_items = pd.read_csv(DATA_DIR / "order_items.csv")
+# Read CSV datasets
+customers = pd.read_csv(
+    DATA_DIR / "customers.csv",
+    parse_dates=["signup_date"]
+)
 
-customers.to_sql("customers",     engine, if_exists="replace", index=False)
-products.to_sql("products",       engine, if_exists="replace", index=False)
-orders.to_sql("orders",           engine, if_exists="replace", index=False)
-order_items.to_sql("order_items", engine, if_exists="replace", index=False)
+products = pd.read_csv(
+    DATA_DIR / "products.csv"
+)
 
-print("✅ All data loaded successfully!")
+orders = pd.read_csv(
+    DATA_DIR / "orders.csv",
+    parse_dates=["order_date"]
+)
+
+order_items = pd.read_csv(
+    DATA_DIR / "order_items.csv"
+)
+
+# Import datasets safely
+
+datasets = {
+    "customers": customers,
+    "products": products,
+    "orders": orders,
+    "order_items": order_items,
+}
+
+try:
+    with engine.begin() as connection:
+
+        # Verify destination tables exist and are empty.
+        for table_name in datasets:
+            count = connection.execute(
+                text(f"SELECT COUNT(*) FROM `{table_name}`")
+            ).scalar_one()
+
+            if count > 0:
+                raise RuntimeError(
+                    f"{table_name} already contains {count} records. "
+                    "Import cancelled to prevent duplicate data."
+                )
+
+        # Insert in foreign-key dependency order.
+        for table_name, dataframe in datasets.items():
+            dataframe.to_sql(
+                table_name,
+                connection,
+                if_exists="append",
+                index=False,
+                chunksize=500,
+                method="multi",
+            )
+
+            print(
+                f"{table_name}: "
+                f"{len(dataframe)} records loaded"
+            )
+
+    print("All datasets loaded successfully!")
+
+finally:
+    engine.dispose()

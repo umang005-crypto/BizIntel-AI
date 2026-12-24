@@ -1,9 +1,9 @@
 # Sample SQL Queries
 
-## Revenue by category
+## Gross recorded order value by category
 
 Question:
-show revenue by category
+show gross recorded order value by category
 
 SQL:
 SELECT
@@ -15,10 +15,10 @@ JOIN products p
 GROUP BY p.category
 ORDER BY revenue DESC;
 
-## Top 5 products by revenue
+## Top 5 products by gross recorded order value
 
 Question:
-show top 5 products by revenue
+show top 5 products by gross recorded order value
 
 SQL:
 SELECT
@@ -31,10 +31,10 @@ GROUP BY p.product_name
 ORDER BY revenue DESC
 LIMIT 5;
 
-## Revenue by country
+## Gross recorded order value by country
 
 Question:
-show revenue by country
+show gross recorded order value by country
 
 SQL:
 SELECT
@@ -48,14 +48,14 @@ JOIN customers c
 GROUP BY c.country
 ORDER BY revenue DESC;
 
-## Monthly revenue trend
+## Monthly gross recorded order value trend
 
 Question:
-show revenue trend by month
+show gross recorded order value trend by month
 
 SQL:
 SELECT
-    DATE_TRUNC('month', o.order_date)::date AS month,
+    DATE_FORMAT(o.order_date, '%Y-%m-01') AS month,
     SUM(oi.quantity * oi.price) AS revenue
 FROM orders o
 JOIN order_items oi
@@ -80,7 +80,7 @@ ORDER BY total_orders DESC;
 ## Customers with more orders than average
 
 Question:
-Show customers who placed more orders than the average number of orders per customer
+Show customers who placed more orders than the average number of orders per registered customer
 
 SQL:
 WITH customer_order_counts AS (
@@ -90,7 +90,7 @@ WITH customer_order_counts AS (
         c.signup_date,
         COUNT(o.order_id) AS order_count
     FROM customers c
-    JOIN orders o
+    LEFT JOIN orders o
         ON c.customer_id = o.customer_id
     GROUP BY
         c.customer_id,

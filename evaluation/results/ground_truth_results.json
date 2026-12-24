@@ -1,0 +1,224 @@
+{
+  "dataset_sha256": "e31445c0f453ef9f900d86182328dd42cd0e1fb6a3c88655f0e263e2ad421070",
+  "created_at": "2026-12-16T20:38:47.434133+00:00",
+  "total_questions": 10,
+  "known_answers_matched": 8,
+  "manual_review_required": 0,
+  "results": [
+    {
+      "id": "A01",
+      "category": "basic_aggregation",
+      "columns": [
+        "country_count"
+      ],
+      "rows": [
+        [
+          5
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "known_answer_matched"
+    },
+    {
+      "id": "A10",
+      "category": "basic_aggregation",
+      "columns": [
+        "ordering_customers"
+      ],
+      "rows": [
+        [
+          285
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "known_answer_matched"
+    },
+    {
+      "id": "B01",
+      "category": "business_rules",
+      "columns": [
+        "completed_revenue"
+      ],
+      "rows": [
+        [
+          {
+            "type": "decimal",
+            "value": "311111"
+          }
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "known_answer_matched"
+    },
+    {
+      "id": "B08",
+      "category": "business_rules",
+      "columns": [
+        "orders_without_items"
+      ],
+      "rows": [
+        [
+          110
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "known_answer_matched"
+    },
+    {
+      "id": "C01",
+      "category": "multi_table_joins",
+      "columns": [
+        "customers_without_orders"
+      ],
+      "rows": [
+        [
+          15
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "known_answer_matched"
+    },
+    {
+      "id": "C02",
+      "category": "multi_table_joins",
+      "columns": [
+        "orders_without_items"
+      ],
+      "rows": [
+        [
+          139
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "known_answer_matched"
+    },
+    {
+      "id": "D03",
+      "category": "window_functions",
+      "columns": [
+        "country",
+        "completed_orders",
+        "country_rank"
+      ],
+      "rows": [
+        [
+          "Spain",
+          185,
+          1
+        ],
+        [
+          "Italy",
+          177,
+          2
+        ],
+        [
+          "France",
+          156,
+          3
+        ],
+        [
+          "Morocco",
+          154,
+          4
+        ],
+        [
+          "Germany",
+          133,
+          5
+        ]
+      ],
+      "row_count": 5,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed",
+      "review_notes": "Country counts sum to 805 completed orders. Dense ranks match descending counts."
+    },
+    {
+      "id": "D06",
+      "category": "window_functions",
+      "columns": [
+        "category",
+        "revenue_share"
+      ],
+      "rows": [
+        [
+          "Skin",
+          {
+            "type": "decimal",
+            "value": "16.84"
+          }
+        ],
+        [
+          "Hair",
+          {
+            "type": "decimal",
+            "value": "32.67"
+          }
+        ],
+        [
+          "Makeup",
+          {
+            "type": "decimal",
+            "value": "26.06"
+          }
+        ],
+        [
+          "Body",
+          {
+            "type": "decimal",
+            "value": "24.43"
+          }
+        ]
+      ],
+      "row_count": 4,
+      "order_sensitive": false,
+      "verification_status": "manual_review_passed",
+      "review_notes": "All four category shares match independently calculated revenue contributions and sum to 100%."
+    },
+    {
+      "id": "E03",
+      "category": "advanced_analytics",
+      "columns": [
+        "average_orders"
+      ],
+      "rows": [
+        [
+          {
+            "type": "decimal",
+            "value": "3.33"
+          }
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "known_answer_matched"
+    },
+    {
+      "id": "E04",
+      "category": "advanced_analytics",
+      "columns": [
+        "average_order_value"
+      ],
+      "rows": [
+        [
+          {
+            "type": "decimal",
+            "value": "447.64"
+          }
+        ]
+      ],
+      "row_count": 1,
+      "order_sensitive": false,
+      "verification_status": "known_answer_matched"
+    }
+  ],
+  "manual_reviews_passed": 2,
+  "verified_questions": 10,
+  "frozen": true,
+  "frozen_at": "2026-12-16T20:40:05.651585+00:00"
+}

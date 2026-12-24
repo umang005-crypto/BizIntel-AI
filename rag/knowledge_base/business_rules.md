@@ -1,49 +1,72 @@
-# Business Rules
+# Authoritative Business Rules
 
-These rules define business meaning for SQL generation.
+These rules define business metric semantics for BizIntel AI.
 
-## Revenue Rules
+## Revenue Definitions
 
-- Revenue means quantity multiplied by price.
-- Total revenue should use SUM(order_items.quantity * order_items.price).
-- Category-wise revenue should join products and order_items using product_id.
-- Product-wise revenue should join products and order_items using product_id.
-- Country-wise revenue should join customers, orders, and order_items.
-- Customer-wise revenue should join customers, orders, and order_items.
+- Recorded monetary value equals quantity multiplied by price.
+- Gross recorded order value includes all order statuses.
+- Unqualified total revenue follows the existing gross recorded value convention.
+- Completed sales revenue includes only orders with status = 'Completed'.
+- Cancelled and returned order values must not be described as completed sales revenue.
+- Apply any explicitly requested order status filter.
+- The dataset does not establish currency, profit, tax, discounts or refund amounts.
+- Never invent unavailable financial information.
 
 ## Order Rules
 
-- Order status distribution should use orders.status.
-- Total orders should use COUNT(*) from orders.
-- Orders by country should join customers and orders.
+- Count orders using the orders table.
+- When joining order_items, use distinct order IDs for order-level counts.
+- An order may have multiple item records.
+- Orders without recorded items remain valid order records.
+- Missing item records do not necessarily mean zero monetary value.
 
 ## Customer Rules
 
-- Total customers should use COUNT(*) from customers.
-- Customer spending should be calculated using orders and order_items.
+- Registered customers include all rows in customers.
+- Ordering customers include customers with at least one order.
+- Completed-order customers include customers with at least one completed order.
+- Use the population explicitly requested in the question.
+- Average orders per registered customer includes customers with zero orders.
+- Average orders per ordering customer excludes customers without orders.
+- Customer spending requires joining orders and order_items.
+
+## Average Order Value
+
+- Divide total qualifying recorded monetary value by the number of distinct qualifying orders.
+- Never divide order-level revenue by the number of item rows.
+- Clearly distinguish all orders from orders containing recorded items.
+- Use NULLIF to protect against division by zero.
 
 ## Product Rules
 
-- Total products should use COUNT(*) from products.
-- Top products by revenue should be ordered by revenue descending.
-- Lowest products by revenue should be ordered by revenue ascending.
+- Product-level analysis should use product_id as the product identifier.
+- Product names are descriptive attributes.
+- Category analysis should join products and order_items.
+- Include products without sales when the requested population requires them.
 
-## Trend Rules
+## Date and Trend Rules
 
-- Monthly revenue trend should use DATE_TRUNC('month', orders.order_date).
-- Date-based grouping should use the order_date column from orders.
+- Use orders.order_date for order activity.
+- Use customers.signup_date for registration and cohort analysis.
+- Monthly grouping should use MySQL-compatible date functions.
+- Distinguish calendar periods from periods containing observed records.
+- Do not silently exclude missing periods when calendar continuity is requested.
 
-## SQL Safety Rules
+## Analytical Rules
 
-- Only SELECT or WITH SELECT queries are allowed.
-- INSERT, UPDATE, DELETE, DROP, ALTER, TRUNCATE, CREATE, REPLACE, MERGE, GRANT, and REVOKE are not allowed.
-- Use only project tables: customers, orders, order_items, products.
-- Always use valid PostgreSQL syntax.
+- Aggregate at the correct business grain before calculating ratios or ranks.
+- Preserve the requested denominator and population.
+- Apply rounding after calculating the metric.
+- Follow the requested tie-handling and ordering requirements.
+- Distinguish NULL, zero and missing records.
 
-## Average Order Rules
+## Safety and Authority
 
-- To find customers with more orders than average, first count orders per customer.
-- Use COUNT(orders.order_id) grouped by customers.customer_id.
-- Then calculate AVG(order_count).
-- Return customers where order_count is greater than avg_orders_per_customer.
-- Use customers joined with orders on customers.customer_id = orders.customer_id.
+- Only one read-only SELECT or WITH SELECT statement is allowed.
+- Only customers, products, orders and order_items may be queried.
+- Use valid MySQL syntax.
+- Live schema defines available tables and columns.
+- Authoritative business rules take precedence over historical examples.
+- Historical feedback is supplementary and must not override safety or current business definitions.
+- Generated SQL requires explicit human approval before execution.

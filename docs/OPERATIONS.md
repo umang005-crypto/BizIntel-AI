@@ -1,127 +1,206 @@
-# Agentic SQL Analyst - Operations Guide
+# BizIntel AI — Operations Guide
 
 ## Supported runtime
 
 - Python 3.11
-- PostgreSQL
+- MySQL 8.0 or compatible version
 - Gemini API access
-
-Use `setup_windows.cmd` on Windows. It calls `venv\Scripts\python.exe`
-directly, validates Python 3.11, and works without activation. Do not run the
-PowerShell-only `Activate.ps1` from Command Prompt, and do not install this
-dependency set with system Python 3.14.
+- FastAPI
+- Streamlit
 
 ## First-time setup
 
-```bat
-cd /d D:\agentic-sql
-setup_windows.cmd
+Create a Python 3.11 virtual environment:
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m pip check
 ```
 
-In PowerShell, invoke the same launcher as `.\setup_windows.cmd`. It creates the
-Python 3.11 venv if necessary, installs and validates dependencies, creates
-`.env` only when absent, and never overwrites an existing `.env`.
+On Windows, activate the environment using:
 
-Copy `.env.example` to `.env`. At minimum, configure PostgreSQL, `GEMINI_API_KEY`, and a unique long `JWT_SECRET_KEY`.
-
-Generate a JWT secret:
-
-```bat
-venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"
+```powershell
+.venv\Scripts\Activate.ps1
 ```
 
-## Database schema
+## Environment configuration
 
-The backend launcher runs a safe migration bootstrap automatically. Run it manually with:
+Copy `.env.example` to `.env` and configure:
 
-```bat
-venv\Scripts\python.exe -m database.migrate
+- Gemini API credentials
+- MySQL connection settings
+- Setup database credentials
+- Read-only database credentials
+- Application database credentials
+- History database credentials
+- JWT signing secret
+
+Generate a secure JWT secret:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-It detects new databases, the previous unversioned `create_all()` schema, already-upgraded unversioned databases, and unsafe partial schemas. Partial schemas stop for manual review.
+Never commit actual credentials.
 
-Standard commands:
+## Database initialization
 
-```bat
-venv\Scripts\python.exe -m alembic current
-venv\Scripts\python.exe -m alembic heads
-venv\Scripts\python.exe -m alembic upgrade head
+For a fresh installation:
+
+```bash
+mysql -u root -p < database/schema.sql
 ```
 
-Back up production databases before migration.
+Create a private copy of database/permissions.sql outside
+the repository. Replace its password placeholders with
+unique secure passwords.
 
-## Demo data and RAG
+Execute the private permissions script using an authorized
+MySQL administrator account.
 
-```bat
-venv\Scripts\python.exe -m practice.load_data
-venv\Scripts\python.exe -m rag.build_index
+Configure the matching credentials in .env.
+
+Do not apply fresh-install scripts blindly to an existing
+production database.
+
+## Load business data
+
+```bash
+python -m practice.load_data
 ```
 
-## Start the platform
+Expected dataset:
 
-Terminal 1:
+| Table | Records |
+|---|---:|
+| customers | 300 |
+| products | 50 |
+| orders | 1000 |
+| order_items | 2000 |
 
-```bat
-cd /d D:\agentic-sql
-run_backend.cmd
+The loader rejects imports into nonempty business tables
+to prevent duplicate records.
+
+## Build the RAG index
+
+```bash
+python -m rag.build_index
 ```
 
-Terminal 2:
+The generated vector index is stored locally and excluded
+from version control.
 
-```bat
-cd /d D:\agentic-sql
-run_frontend.cmd
+Only load trusted local vector indexes.
+
+## Start the backend
+
+```bash
+python -m uvicorn api.main:app \
+  --host 127.0.0.1 --port 8000
 ```
 
-- UI: `http://localhost:8501`
-- API docs: `http://127.0.0.1:8000/docs`
-- Health: `http://127.0.0.1:8000/health`
+## Start the frontend
 
-## Password reset
+In a separate terminal with the virtual environment active:
 
-Development uses console delivery by default. The backend console prints the reset link while the API always returns the same generic response for known and unknown accounts.
-
-```env
-APP_ENV=development
-EMAIL_DELIVERY_MODE=console
-PASSWORD_RESET_BASE_URL=http://localhost:8501
+```bash
+python -m streamlit run app.py
 ```
 
-Production must use SMTP:
+## Service endpoints
 
-```env
-APP_ENV=production
-EMAIL_DELIVERY_MODE=smtp
-PASSWORD_RESET_BASE_URL=https://analytics.example.com
-SMTP_HOST=smtp.example.com
-SMTP_PORT=587
-SMTP_USERNAME=your_username
-SMTP_PASSWORD=your_password
-SMTP_FROM_EMAIL=analytics@example.com
-SMTP_USE_SSL=false
-SMTP_USE_STARTTLS=true
+- Frontend: http://localhost:8501
+- API documentation: http://127.0.0.1:8000/docs
+- Health endpoint: http://127.0.0.1:8000/health
+
+## Human-governed execution
+
+Generated analytical SQL must pass validation and receive
+explicit human approval before execution.
+
+Edited SQL must be revalidated and approved again.
+
+The execution gate checks approval ownership, revision,
+status and expiration.
+
+Business correctness verification is a separate action
+performed after reviewing executed results.
+
+## Database security
+
+The application separates database access into:
+
+- Reader account: SELECT on business tables.
+- Application account: restricted application metadata access.
+- History account: restricted analysis history access.
+
+Generated SQL uses the read-only database account.
+
+The setup administrator account must not be used for
+generated analytical queries.
+
+## Verified analyst knowledge
+
+Analysts may verify completed analyses and optionally
+generate embeddings with explicit consent.
+
+Verified feedback is user-specific and can be revoked.
+
+Historical feedback provides retrieval context rather than
+overriding current schema, business rules or SQL validation.
+
+## Testing
+
+Run selected deterministic regression tests:
+
+```bash
+python -m pytest \
+  tests/test_sql_validator.py \
+  tests/test_mysql_validator.py \
+  tests/test_correction_security.py \
+  evaluation/test_result_comparator.py \
+  test_business_analytics.py \
+  test_visualization.py \
+  test_feedback_retriever.py -q
 ```
 
-Production rejects weak/default JWT secrets and refuses console or disabled reset delivery.
+Live integration tests require configured MySQL and Gemini
+services. Some tests create persistent test records.
 
-## Tests
+Use an isolated database for integration testing.
 
-```bat
-venv\Scripts\python.exe -m pytest -q
-```
+## Evaluation
 
-The deterministic suite covers authentication and recovery, JWT revocation, rate limits, ownership isolation, CSV/XLSX imports, profiling, migration paths, API contracts, report privacy, SQL parser bypasses, table-scoped correction, CTE handling, unsafe functions, and outer result limits.
+The evaluation framework compares static RAG against
+static RAG augmented with verified analyst feedback.
 
-Live PostgreSQL and Gemini verification uses the services configured in `.env`.
+The final benchmark contains 50 questions evaluated under
+two configurations, producing 100 attempts.
 
-## Production checklist
+Benchmark reproduction requires the corresponding dataset,
+ground truth, verified feedback and model configuration.
 
-- Set `APP_ENV=production`.
-- Use HTTPS and a secret manager.
-- Restrict `CORS_ORIGINS` and `TRUSTED_HOSTS`.
-- Configure SMTP and a unique reset-token pepper.
-- Run migrations before starting new workers.
-- Use a least-privilege PostgreSQL role.
-- Replace the in-process rate limiter with Redis for multi-worker deployments.
-- Centralize request-ID logs and monitor authentication, model, and database failures.
-- Define uploaded-data and report retention/backup policies.
+## Current limitations
+
+- Uploaded dataset analysis is disabled.
+- The project is intended for local demonstration.
+- SQL validation is not a substitute for database permissions.
+- AI-generated insights require analyst review.
+- Production deployment requires additional security testing.
+- Legacy migration and launcher scripts are not part of
+  the verified MySQL installation procedure.
+
+## Production considerations
+
+Before production deployment:
+
+- Use HTTPS and secure secret management.
+- Restrict CORS and trusted hosts.
+- Configure secure password reset delivery.
+- Implement centralized logging and monitoring.
+- Establish database backup and retention policies.
+- Review concurrency, rate limiting and failure recovery.
+- Conduct independent security testing.

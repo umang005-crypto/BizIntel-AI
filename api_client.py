@@ -297,3 +297,199 @@ get_orders_by_status = orders_by_status_api
 get_revenue_by_country = revenue_by_country_api
 get_monthly_revenue = monthly_revenue_api
 get_history_api = history_api
+
+# Human SQL Approval API
+# --------------------------------------------------------
+
+def generate_proposal_api(
+    token: str,
+    question: str,
+    use_verified_feedback: bool = False,
+) -> dict[str, Any]:
+
+    return _call(
+        "POST",
+        "/approvals/generate",
+        token,
+        json={
+            "question": question,
+            "use_verified_feedback": use_verified_feedback,
+        },
+        timeout=QUERY_TIMEOUT,
+    )
+
+
+def get_proposal_api(
+    token: str,
+    approval_id: str
+) -> dict[str, Any]:
+
+    return _call(
+        "GET",
+        f"/approvals/{approval_id}",
+        token
+    )
+
+
+def edit_proposal_api(
+    token: str,
+    approval_id: str,
+    revision: int,
+    sql: str,
+    feedback: str = ""
+) -> dict[str, Any]:
+
+    return _call(
+        "PATCH",
+        f"/approvals/{approval_id}/edit",
+        token,
+        json={
+            "revision": revision,
+            "sql": sql,
+            "feedback": feedback
+        }
+    )
+
+
+def approve_proposal_api(
+    token: str,
+    approval_id: str,
+    revision: int
+) -> dict[str, Any]:
+
+    return _call(
+        "POST",
+        f"/approvals/{approval_id}/decision",
+        token,
+        json={
+            "revision": revision,
+            "decision": "approve"
+        }
+    )
+
+
+def reject_proposal_api(
+    token: str,
+    approval_id: str,
+    revision: int,
+    feedback: str = ""
+) -> dict[str, Any]:
+
+    return _call(
+        "POST",
+        f"/approvals/{approval_id}/decision",
+        token,
+        json={
+            "revision": revision,
+            "decision": "reject",
+            "feedback": feedback
+        }
+    )
+
+
+def execute_proposal_api(
+    token: str,
+    approval_id: str,
+    revision: int
+) -> dict[str, Any]:
+
+    return _call(
+        "POST",
+        f"/approvals/{approval_id}/execute",
+        token,
+        json={"revision": revision},
+        timeout=QUERY_TIMEOUT
+    )
+
+def get_analysis_result_api(
+    token: str,
+    approval_id: str,
+):
+    """Retrieve a persisted analysis result."""
+
+    return _call(
+        "GET",
+        f"/approvals/{approval_id}/result",
+        token=token,
+    )
+
+
+def generate_analysis_insights_api(
+    token: str,
+    approval_id: str,
+):
+    return _call(
+        "POST",
+        f"/approvals/{approval_id}/insights",
+        token=token,
+        timeout=120,
+        json={
+            "consent_to_external_processing": True,
+        },
+    )
+
+def get_analysis_history_api(
+    token: str,
+    limit: int = 20,
+    offset: int = 0,
+):
+    """Retrieve saved analysis history."""
+
+    return _call(
+        "GET",
+        "/approvals/history",
+        token=token,
+        params={
+            "limit": limit,
+            "offset": offset,
+        },
+    )
+
+
+def verify_analysis_api(token, approval_id, explanation):
+    return _call(
+        "POST",
+        f"/approvals/{approval_id}/verify",
+        token,
+        json={
+            "explanation": explanation,
+            "business_correctness_confirmed": True,
+        },
+    )
+
+
+def list_feedback_api(token, limit=500):
+    return _call(
+        "GET",
+        "/feedback",
+        token,
+        params={"limit": limit},
+    )
+
+
+def get_feedback_api(token, feedback_id):
+    return _call(
+        "GET",
+        f"/feedback/{feedback_id}",
+        token,
+    )
+
+
+def embed_feedback_api(token, feedback_id):
+    return _call(
+        "POST",
+        f"/feedback/{feedback_id}/embed",
+        token,
+        json={
+            "consent_to_external_processing": True,
+        },
+        timeout=QUERY_TIMEOUT,
+    )
+
+
+def revoke_feedback_api(token, feedback_id):
+    return _call(
+        "POST",
+        f"/feedback/{feedback_id}/revoke",
+        token,
+    )

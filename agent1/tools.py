@@ -1,79 +1,84 @@
+
 """
-tools.py
-Execute SQL queries on PostgreSQL.
+Secure MySQL execution engine for BizIntel AI.
 """
 
 import logging
-
-import psycopg2
+import pymysql
 
 from practice.config import (
-    DB_CONFIG,
+    DB_READ_CONFIG,
     DB_STATEMENT_TIMEOUT_MS,
     DEFAULT_ROW_LIMIT,
 )
-from practice.sql_validator import validate_sql
 
+from practice.sql_validator import validate_sql
 
 logger = logging.getLogger(__name__)
 
 
-def _apply_default_limit(sql: str) -> str:
-    """Enforce a maximum result size even when SQL contains an inner LIMIT."""
-    stripped = sql.strip()
-    if stripped.endswith(";"):
-        stripped = stripped[:-1].strip()
-    # Wrapping avoids fragile SQL rewriting and also caps a model-supplied
-    # ``LIMIT ALL`` or an unreasonably large LIMIT.
-    return (
-        "SELECT * FROM ("
-        f"{stripped}"
-        ") AS _agentic_sql_result "
-        f"LIMIT {DEFAULT_ROW_LIMIT};"
+def execute_sql(sql, allowed_tables=None):
+
+    valid, message = validate_sql(
+        sql,
+        allowed_tables=allowed_tables
     )
 
-
-def execute_sql(sql, allowed_tables=None):
-    is_valid, message = validate_sql(sql, allowed_tables=allowed_tables)
-
-    if not is_valid:
+    if not valid:
         raise ValueError(message)
 
-    sql = _apply_default_limit(sql)
-    logger.info("Executing read-only SQL")
+    row_limit = max(1, min(
+        int(DEFAULT_ROW_LIMIT), 5000
+    ))
 
-    conn = None
-    cursor = None
+    timeout = max(1, min(
+        int(DB_STATEMENT_TIMEOUT_MS), 15000
+    ))
+
+    connection = pymysql.connect(
+        **DB_READ_CONFIG,
+        cursorclass=pymysql.cursors.SSCursor
+    )
 
     try:
-        conn = psycopg2.connect(**DB_CONFIG)
-        conn.set_session(readonly=True, autocommit=False)
-        cursor = conn.cursor()
+        with connection.cursor() as cursor:
 
-        cursor.execute(
-            "SET LOCAL statement_timeout = %s;",
-            (DB_STATEMENT_TIMEOUT_MS,)
-        )
-        cursor.execute(sql)
+            # Server-side execution timeout.
+            cursor.execute(
+                "SET SESSION MAX_EXECUTION_TIME = %s",
+                (timeout,)
+            )
 
-        columns = [desc[0] for desc in cursor.description] if cursor.description else []
-        rows = cursor.fetchall() if cursor.description else []
+            # Additional database-level protection.
+            cursor.execute(
+                "START TRANSACTION READ ONLY"
+            )
 
-        conn.rollback()
-        logger.info("SQL returned %s rows", len(rows))
+            logger.info("Executing read-only SQL")
 
-        return columns, rows
+            cursor.execute(sql)
 
-    except Exception as e:
-        logger.exception("Database execution failed")
-        raise
+            columns = [
+                desc[0]
+                for desc in cursor.description
+            ]
+
+            rows = cursor.fetchmany(row_limit + 1)
+
+            if len(rows) > row_limit:
+                raise ValueError(
+                    "Result exceeds row limit. "
+                    "Use aggregation or a smaller LIMIT."
+                )
+
+            logger.info(
+                "SQL returned %s rows", len(rows)
+            )
+
+            return columns, rows
 
     finally:
-        if cursor:
-            cursor.close()
-
-        if conn:
-            conn.close()
+        connection.close()
 
 
 if __name__ == "__main__":

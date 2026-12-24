@@ -1,0 +1,102 @@
+[
+    {
+        "id": "A01",
+        "category": "basic_aggregation",
+        "difficulty": "easy",
+        "question": "How many distinct countries have registered customers? Return one count.",
+        "expected_columns": ["country_count"],
+        "ground_truth_sql": "SELECT COUNT(DISTINCT country) AS country_count FROM customers;",
+        "known_answer": [[5]],
+        "order_sensitive": false
+    },
+    {
+        "id": "A10",
+        "category": "basic_aggregation",
+        "difficulty": "easy",
+        "question": "How many distinct customers have placed at least one order, regardless of order status? Return one count.",
+        "expected_columns": ["ordering_customers"],
+        "ground_truth_sql": "SELECT COUNT(DISTINCT customer_id) AS ordering_customers FROM orders;",
+        "known_answer": [[285]],
+        "order_sensitive": false
+    },
+    {
+        "id": "B01",
+        "category": "business_rules",
+        "difficulty": "medium",
+        "question": "What is the total recorded revenue from completed orders only? Calculate revenue as quantity multiplied by price and return one value.",
+        "expected_columns": ["completed_revenue"],
+        "ground_truth_sql": "SELECT SUM(oi.quantity * oi.price) AS completed_revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'Completed';",
+        "known_answer": [[311111]],
+        "order_sensitive": false
+    },
+    {
+        "id": "B08",
+        "category": "business_rules",
+        "difficulty": "medium",
+        "question": "How many completed orders have no recorded order items? Return one count.",
+        "expected_columns": ["orders_without_items"],
+        "ground_truth_sql": "SELECT COUNT(*) AS orders_without_items FROM orders o LEFT JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'Completed' AND oi.order_id IS NULL;",
+        "known_answer": [[110]],
+        "order_sensitive": false
+    },
+    {
+        "id": "C01",
+        "category": "multi_table_joins",
+        "difficulty": "medium",
+        "question": "How many registered customers have never placed an order of any status? Return one count.",
+        "expected_columns": ["customers_without_orders"],
+        "ground_truth_sql": "SELECT COUNT(*) AS customers_without_orders FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id WHERE o.order_id IS NULL;",
+        "known_answer": [[15]],
+        "order_sensitive": false
+    },
+    {
+        "id": "C02",
+        "category": "multi_table_joins",
+        "difficulty": "medium",
+        "question": "How many orders across all statuses have no recorded order items? Return one count.",
+        "expected_columns": ["orders_without_items"],
+        "ground_truth_sql": "SELECT COUNT(*) AS orders_without_items FROM orders o LEFT JOIN order_items oi ON o.order_id = oi.order_id WHERE oi.order_id IS NULL;",
+        "known_answer": [[139]],
+        "order_sensitive": false
+    },
+    {
+        "id": "D03",
+        "category": "window_functions",
+        "difficulty": "hard",
+        "question": "Rank countries with at least one completed order by completed order count in descending order using dense ranking. Return country, completed order count and rank.",
+        "expected_columns": ["country", "completed_orders", "country_rank"],
+        "ground_truth_sql": "WITH country_counts AS (SELECT c.country, COUNT(*) AS completed_orders FROM customers c JOIN orders o ON c.customer_id = o.customer_id WHERE o.status = 'Completed' GROUP BY c.country) SELECT country, completed_orders, DENSE_RANK() OVER (ORDER BY completed_orders DESC) AS country_rank FROM country_counts;",
+        "known_answer": null,
+        "order_sensitive": false
+    },
+    {
+        "id": "D06",
+        "category": "window_functions",
+        "difficulty": "hard",
+        "question": "For each product category with completed sales, calculate its percentage contribution to total completed recorded revenue, rounded to two decimals. Return category and percentage contribution.",
+        "expected_columns": ["category", "revenue_share"],
+        "ground_truth_sql": "WITH category_revenue AS (SELECT p.category, SUM(oi.quantity * oi.price) AS revenue FROM products p JOIN order_items oi ON p.product_id = oi.product_id JOIN orders o ON oi.order_id = o.order_id WHERE o.status = 'Completed' GROUP BY p.category) SELECT category, ROUND(100.0 * revenue / NULLIF(SUM(revenue) OVER (), 0), 2) AS revenue_share FROM category_revenue;",
+        "known_answer": null,
+        "order_sensitive": false
+    },
+    {
+        "id": "E03",
+        "category": "advanced_analytics",
+        "difficulty": "hard",
+        "question": "Calculate average orders per registered customer across all order statuses, including customers who never ordered. Round to two decimals and return one value.",
+        "expected_columns": ["average_orders"],
+        "ground_truth_sql": "SELECT ROUND((SELECT COUNT(*) FROM orders) * 1.0 / NULLIF((SELECT COUNT(*) FROM customers), 0), 2) AS average_orders;",
+        "known_answer": [[3.33]],
+        "order_sensitive": false
+    },
+    {
+        "id": "E04",
+        "category": "advanced_analytics",
+        "difficulty": "hard",
+        "question": "Calculate average recorded order value among completed orders that have at least one recorded order item. Round to two decimals and return one value.",
+        "expected_columns": ["average_order_value"],
+        "ground_truth_sql": "SELECT ROUND(SUM(oi.quantity * oi.price) * 1.0 / NULLIF(COUNT(DISTINCT o.order_id), 0), 2) AS average_order_value FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'Completed';",
+        "known_answer": [[447.64]],
+        "order_sensitive": false
+    }
+]

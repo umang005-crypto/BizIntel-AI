@@ -1,912 +1,616 @@
-# Agentic SQL Data Analyst
+# BizIntel AI — Human-Governed Business Intelligence Copilot
 
-An AI-powered, multi-user data analytics platform that converts natural-language business questions into safe PostgreSQL queries and transforms query results into insights, interactive visualizations, quality evaluations, and downloadable reports.
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![LangChain](https://img.shields.io/badge/LangChain-1C3C3C)
+![Gemini](https://img.shields.io/badge/Google_Gemini-4285F4)
+![FAISS](https://img.shields.io/badge/FAISS-Vector_Search-blue)
+![Plotly](https://img.shields.io/badge/Plotly-Visualization-3F4F75)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-The system combines **FastAPI, Streamlit, PostgreSQL, LangChain, Google Gemini, RAG, SQL safety validation, JWT authentication, and automated evaluation** to provide an end-to-end conversational analytics experience.
+## Overview
 
----
+**BizIntel AI** is an AI-powered business intelligence copilot that enables users to query relational databases using natural language, generate SQL, analyze business KPIs, visualize results and obtain contextual business insights.
 
-## Application Preview
+Unlike conventional Text-to-SQL applications that automatically execute AI-generated queries, BizIntel AI incorporates a **Human-in-the-Loop (HITL)** architecture, allowing analysts to review, modify, approve or reject SQL before database execution.
 
-### Authentication
-<img width="1910" height="915" alt="image" src="https://github.com/user-attachments/assets/87cac18c-8183-4910-8b1d-4a42e39c68e5" />
+The platform also integrates a verified analyst-feedback retrieval mechanism that enables previously validated SQL queries and business explanations to inform future query generation without retraining the underlying language model.
 
+## Problem Statement
 
-### Home Dashboard
-<img width="1910" height="915" alt="image" src="https://github.com/user-attachments/assets/ec197058-cc8b-4000-811d-672d0e3bff9b" />
+Traditional business intelligence workflows require analysts to manually translate business requirements into SQL queries, validate business logic, retrieve data and prepare actionable reports.
 
-### Dataset Management
-<img width="1910" height="915" alt="image" src="https://github.com/user-attachments/assets/c513e126-a4b7-447f-8265-c724bd744667" />
+Existing AI-powered Text-to-SQL systems introduce additional challenges:
 
-### Query Studio
-<img width="1910" height="915" alt="image" src="https://github.com/user-attachments/assets/6ab6dd8d-c786-40e9-9701-2600557a9a74" />
+- Incorrect SQL generation and hallucinated database schemas.
+- Misinterpretation of business metrics and KPI definitions.
+- Unauthorized or unsafe database operations.
+- Incorrect business logic despite successful query execution.
+- Limited reuse of previously validated analytical knowledge.
+- Lack of transparency and accountability in AI-generated analysis.
 
-### Analysis Results
-<img width="1910" height="915" alt="image" src="https://github.com/user-attachments/assets/dc9c17e5-5173-456c-9f0f-51f505e06932" />
+BizIntel AI addresses these challenges through retrieval-augmented generation, deterministic SQL validation, mandatory human approval and verified knowledge reuse.
 
-### Interactive Visualization
-<img width="1910" height="915" alt="image" src="https://github.com/user-attachments/assets/5acb4678-8c9e-4e36-8242-6163e4d9e7ee" />
-<img width="1910" height="915" alt="image" src="https://github.com/user-attachments/assets/a51aa1ba-b9bd-4fa5-83ee-e38d3c562571" />
-<img width="1910" height="915" alt="image" src="https://github.com/user-attachments/assets/fd013c0f-7ae3-4673-a665-522f4d9c2c4d" />
+## Key Features
 
-### Report History Management
-<img width="1910" height="915" alt="image" src="https://github.com/user-attachments/assets/b5ff5c87-55b9-49dd-b084-c47c43907802" />
+### Natural Language to SQL
 
----
+- Converts business questions into MySQL-compatible SQL queries.
+- Retrieves live database schema information.
+- Incorporates business rules and contextual knowledge.
+- Supports joins, aggregations, subqueries, CTEs and window functions.
 
-##  Problem Statement
+### Retrieval-Augmented Generation
 
-Business users often have data but may not know SQL well enough to analyze it directly.
+- FAISS-based vector retrieval.
+- Gemini-powered semantic embeddings.
+- Schema-aware contextual SQL generation.
+- Retrieval of business rules and reference SQL examples.
+- Transparent retrieval-source tracking.
 
-Agentic SQL Data Analyst allows users to ask questions such as:
+### Human-in-the-Loop Governance
 
-```text
-Show total sales by customer.
+- Mandatory analyst approval before executing generated SQL.
+- Editable SQL proposals.
+- Deterministic validation of modified queries.
+- Revision-controlled approval workflow.
+- Query rejection and analyst feedback.
+- Protection against stale approvals and duplicate execution.
+
+### Verified Analyst Feedback RAG
+
+- Stores analyst-verified SQL queries and business explanations.
+- Generates semantic embeddings for verified knowledge.
+- Retrieves relevant historical examples using cosine similarity.
+- Maintains user-specific knowledge isolation.
+- Supports knowledge revocation.
+- Requires explicit consent for external embedding and feedback reuse.
+
+### Business Analytics and Visualization
+
+- Automated KPI calculations.
+- Revenue and customer behavior analysis.
+- Product and category performance analysis.
+- Order status and operational analysis.
+- Dynamic bar charts, line charts, scatter plots and KPI indicators.
+- Downloadable analytical results in CSV format.
+
+### AI-Powered Business Insights
+
+- Generates contextual interpretations of executed SQL results.
+- Identifies business trends and performance patterns.
+- Provides data-grounded recommendations.
+- Separates observed facts from inferred business explanations.
+- Persists generated insights for future reference.
+
+### Security and Accountability
+
+- JWT-based authentication.
+- User-specific analysis history.
+- Read-only MySQL execution credentials.
+- Restricted database table access.
+- SQL injection and unsafe-operation safeguards.
+- Query execution time and result-size limits.
+- Persistent SQL approval and execution records.
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[Business User] --> B[Streamlit Interface]
+    B --> C[FastAPI Backend]
+    C --> D[Query Controller]
+
+    D --> E[Live MySQL Schema]
+    D --> F[Static Knowledge RAG]
+    D --> G[Verified Feedback RAG]
+
+    E --> H[Gemini SQL Generator]
+    F --> H
+    G --> H
+
+    H --> I[Deterministic SQL Validator]
+    I --> J[Human Review]
+
+    J -->|Edit| I
+    J -->|Reject| K[Rejected Proposal]
+    J -->|Approve| L[Approved SQL Executor]
+
+    L --> M[(Read-only MySQL Database)]
+    M --> N[Business Analytics Engine]
+
+    N --> O[Interactive Visualization]
+    N --> P[AI Business Insights]
+    N --> Q[Persistent Analysis History]
+
+    Q --> R[Analyst Business Verification]
+    R --> S[Verified Feedback Store]
+    S --> T[Semantic Embeddings]
+    T --> G
 ```
 
-or:
+## Application Workflow
 
-```text
-Show the quantity trend over date.
-```
+1. The user submits a natural language business question.
+2. The system retrieves the relevant database schema and business rules.
+3. Previously verified analyst knowledge is retrieved when enabled.
+4. Gemini generates a contextual MySQL query.
+5. The deterministic validator checks the generated SQL.
+6. The analyst reviews, edits, approves or rejects the query.
+7. The approved SQL revision is executed using restricted database credentials.
+8. The analytics engine processes the retrieved results.
+9. Interactive visualizations and optional AI-generated insights are displayed.
+10. The analyst can separately verify business correctness and store the analysis as reusable knowledge.
 
-The platform automatically understands the request, retrieves relevant schema and business context, generates SQL using Gemini, validates the SQL for safety, executes it against PostgreSQL, and presents the result through tables, insights, charts, and reports.
+## Technology Stack
 
----
-
-##  Key Features
-
-- 🔐 Multi-user authentication
-- 🔑 JWT-based authorization
-- 🔒 Secure password hashing
-- 🔄 Password reset and account recovery
-- 📁 CSV/XLSX dataset upload
-- 👤 User-specific dataset ownership
-- 🧠 Natural-language to SQL generation
-- 🔎 RAG-assisted schema retrieval
-- 🤖 Google Gemini integration through LangChain
-- 🛡️ SQL safety validation
-- 🔁 Automatic SQL correction workflow
-- 🗄️ PostgreSQL query execution
-- 📊 Interactive Plotly visualizations
-- 💡 AI-generated business insights
-- ✅ SQL quality evaluation
-- 📜 Query history
-- 📄 Downloadable reports
-- 📈 Ecommerce demonstration dashboard
-- ⚡ FastAPI REST backend
-- 🖥️ Streamlit web interface
-- 📚 Automatic Swagger/OpenAPI documentation
-- 🧪 Automated security and API tests
-- 🔄 Alembic database migrations
-
----
-
-# System Architecture
-
-```text
-                         ┌─────────────────────┐
-                         │       User          │
-                         └──────────┬──────────┘
-                                    │
-                                    ▼
-                         ┌─────────────────────┐
-                         │ Streamlit Frontend  │
-                         │       app.py        │
-                         └──────────┬──────────┘
-                                    │
-                              REST API / JWT
-                                    │
-                                    ▼
-                         ┌─────────────────────┐
-                         │   FastAPI Backend   │
-                         │    api/main.py      │
-                         └──────────┬──────────┘
-                                    │
-                   ┌────────────────┴────────────────┐
-                   │                                 │
-                   ▼                                 ▼
-          Authentication Layer              Agent Controller
-          JWT / Password Hashing                    │
-                   │                                ▼
-                   │                         Conversation Memory
-                   │                                │
-                   │                                ▼
-                   │                           RAG Retriever
-                   │                                │
-                   │                                ▼
-                   │                       LangChain + Gemini
-                   │                                │
-                   │                                ▼
-                   │                         SQL Generation
-                   │                                │
-                   │                                ▼
-                   │                         SQL Validator
-                   │                                │
-                   │                                ▼
-                   │                         Correction Loop
-                   │                                │
-                   └──────────────┐                 │
-                                  ▼                 ▼
-                            ┌─────────────────────────┐
-                            │       PostgreSQL        │
-                            └────────────┬────────────┘
-                                         │
-                                         ▼
-                               SQL Quality Evaluation
-                                         │
-                        ┌────────────────┼───────────────┐
-                        ▼                ▼               ▼
-                    Results          Insights         Charts
-                        │                │               │
-                        └────────────────┼───────────────┘
-                                         ▼
-                                  Reports + History
-```
-
----
-
-# 🔄 Query Processing Workflow
-
-When a user submits a business question:
-
-```text
-Natural Language Question
-        ↓
-JWT Authentication
-        ↓
-Dataset Ownership Check
-        ↓
-Schema Context
-        ↓
-RAG Retrieval
-        ↓
-Gemini SQL Generation
-        ↓
-SQL Safety Validation
-        ↓
-Correction Loop (if required)
-        ↓
-Read-Only PostgreSQL Execution
-        ↓
-SQL Quality Evaluation
-        ↓
-Business Insights
-        ↓
-Interactive Visualization
-        ↓
-History + Report
-```
-
-This layered architecture prevents the language model from directly executing unrestricted SQL.
-
----
-
-# 🛠️ Technology Stack
-
-| Layer | Technology |
+| Component | Technology |
 |---|---|
 | Programming Language | Python |
 | Frontend | Streamlit |
 | Backend | FastAPI |
-| Database | PostgreSQL |
-| ORM | SQLAlchemy |
-| Database Driver | psycopg2 |
-| Database Migration | Alembic |
-| LLM | Google Gemini |
-| LLM Framework | LangChain |
-| RAG | FAISS |
+| Database | MySQL |
+| Database Connectivity | PyMySQL, SQLAlchemy |
+| Large Language Model | Google Gemini |
+| LLM Integration | LangChain |
+| Vector Database | FAISS |
+| Embedding Model | Gemini Embedding |
+| Feedback Retrieval | NumPy, Cosine Similarity |
+| Data Processing | Pandas, NumPy |
+| Data Visualization | Plotly |
 | Authentication | JWT |
-| Password Security | Passlib |
-| Data Processing | Pandas |
-| Visualization | Plotly / Matplotlib |
-| API Documentation | Swagger / OpenAPI |
-| Testing | Pytest |
-| Configuration | python-dotenv |
+| API Documentation | Swagger UI |
+| Evaluation | Custom Python Benchmark Framework |
+| Version Control | Git, GitHub |
 
----
+## Database Architecture
 
-# 🔐 Authentication & Security
+The application uses a relational e-commerce dataset containing 3,350 records across four analytical tables.
 
-The application implements a multi-user authentication system.
+| Table | Records | Description |
+|---|---:|---|
+| customers | 300 | Customer information and registration details |
+| products | 50 | Product information and categories |
+| orders | 1,000 | Order dates, customers and order statuses |
+| order_items | 2,000 | Product quantities and recorded unit prices |
+| **Total** | **3,350** | **Analytical records** |
 
-## Password Security
+### Entity Relationship Diagram
 
-Passwords are **never stored as plain text**.
+```mermaid
+erDiagram
+    CUSTOMERS ||--o{ ORDERS : places
+    ORDERS ||--o{ ORDER_ITEMS : contains
+    PRODUCTS ||--o{ ORDER_ITEMS : references
 
-Passlib is used to securely hash passwords before they are stored in PostgreSQL.
+    CUSTOMERS {
+        int customer_id PK
+        string country
+        date signup_date
+    }
 
-```text
-User Password
-     ↓
-Password Validation
-     ↓
-Passlib Hashing
-     ↓
-Hashed Password
-     ↓
-PostgreSQL
+    PRODUCTS {
+        int product_id PK
+        string product_name
+        string category
+    }
+
+    ORDERS {
+        int order_id PK
+        int customer_id FK
+        date order_date
+        string status
+    }
+
+    ORDER_ITEMS {
+        bigint item_id PK
+        int order_id FK
+        int product_id FK
+        int quantity
+        decimal price
+    }
 ```
 
-During login, the submitted password is verified against the stored hash.
+Additional application tables manage authentication, SQL approvals, stored analytical results, analysis history and verified analyst feedback.
 
----
+## Business Intelligence Capabilities
 
-## JWT Authentication
+| Business Domain | Supported Analysis |
+|---|---|
+| Sales Analytics | Completed revenue, revenue trends and revenue contribution |
+| Customer Analytics | Customer segmentation, repeat purchase behavior and activation |
+| Product Analytics | Product rankings, category performance and recorded quantities |
+| Operational Analytics | Order completion, cancellation and return rates |
+| Data Quality | Missing order items, inactive customers and incomplete records |
+| Strategic Analytics | Revenue concentration, customer contribution and cumulative performance |
 
-After successful login, the backend generates a JSON Web Token (JWT).
+### Example Business Questions
 
-The token contains authentication claims including:
+- Which product category generates the highest completed revenue?
+- What percentage of registered customers have placed an order?
+- Which customers contribute to 80% of total completed revenue?
+- What is the monthly completed-order growth rate?
+- Which products have the highest revenue within each category?
+- What percentage of completed orders contain recorded items?
+- Which countries generate the highest revenue per registered customer?
+- How many customers purchased products from every category?
+- What percentage of completed revenue comes from repeat customers?
 
-- User ID
-- Token version
-- Token type
-- Issued-at time
-- Expiration time
-- Unique token identifier
+## Performance Evaluation
 
-Protected API endpoints require a valid token.
+BizIntel AI was evaluated through a custom A/B benchmarking framework consisting of **50 business-oriented questions and 100 SQL generation attempts**.
 
-```text
-Login
-  ↓
-Verify Password
-  ↓
-Generate JWT
-  ↓
-Frontend receives token
-  ↓
-Token sent with protected requests
-  ↓
-Backend validates token
-  ↓
-Authorized API access
-```
+The benchmark evaluates five SQL categories, with ten questions per category.
 
----
+### Experimental Configurations
 
-## Password Recovery
+**Baseline Configuration**
 
-The project also supports password recovery.
+- Static knowledge-base RAG.
+- Live database schema retrieval.
+- Business-rule contextualization.
+- Gemini SQL generation.
 
-```text
-Forgot Password
-      ↓
-Generate Secure Reset Token
-      ↓
-Store Token Hash
-      ↓
-Generate Reset Link
-      ↓
-SMTP Email / Development Console
-      ↓
-User Chooses New Password
-      ↓
-Token Validation
-      ↓
-Password Updated
-```
+**Enhanced Configuration**
 
-Reset tokens are time-limited and single-use.
+- All baseline capabilities.
+- Verified analyst-feedback retrieval.
+- Semantic similarity-based historical knowledge reuse.
 
----
+Both configurations use the same database, evaluation questions, SQL validation framework and human approval mechanism.
 
-## SQL Security
+### Original Benchmark Results
 
-Generated SQL is validated before execution.
+| Performance Metric | Baseline | Enhanced |
+|---|---:|---:|
+| SQL Validity Rate | 98% | 98% |
+| Execution Success Rate | 96% | 98% |
+| Execution Accuracy | 88% | 88% |
+| Semantic Accuracy | 80% | 80% |
+| Joint Accuracy | 78% | 80% |
+| Feedback Retrieval Coverage | 0% | 70% |
+| Human Rejection Rate | 0% | 0% |
+| Mean Generation Latency | 5.642s | 6.960s |
 
-The system:
+**Post-review joint accuracy: 92% (developer-reported corrected evaluation; pending reconciliation with the original benchmark artifacts).**
 
-- permits read-only SQL
-- restricts unsafe SQL operations
-- validates generated statements
-- prevents unauthorized cross-dataset access
-- applies dataset ownership checks
-- limits query execution
-- bounds returned result sets
+### Category-wise Execution Accuracy
 
-The language model therefore does not receive unrestricted database execution capability.
+| SQL Category | Baseline | Enhanced |
+|---|---:|---:|
+| Aggregation and Filtering | 100% | 90% |
+| Multi-table Joins | 100% | 100% |
+| Subqueries and CTEs | 60% | 60% |
+| Window Functions | 80% | 90% |
+| Advanced Business KPIs | 100% | 100% |
+| **Overall Execution Accuracy** | **88%** | **88%** |
 
----
+### Benchmark Highlights
 
-# 👥 Multi-User Dataset Isolation
+- 100 SQL generation attempts across 50 unique business questions.
+- 98% SQL validity across both configurations.
+- 98% execution success in the enhanced configuration.
+- 88% overall execution accuracy.
+- 100% execution accuracy in multi-table joins.
+- 100% execution accuracy in advanced business KPI analysis.
+- Window-function accuracy increased from 80% to 90%.
+- 70% verified-feedback retrieval coverage using five reference examples.
+- Mean enhanced SQL generation latency of 6.96 seconds.
 
-Each uploaded dataset belongs to an authenticated user.
+### Key Research Findings
 
-```text
-User
-  │
-  ├── Dataset 1
-  │      └── Query History
-  │
-  ├── Dataset 2
-  │      └── Query History
-  │
-  └── Dataset 3
-         └── Query History
-```
+The enhanced configuration demonstrated modest improvements in execution reliability and window-function performance. Overall execution accuracy remained unchanged in the original benchmark.
 
-Dataset ownership is enforced by the backend rather than relying only on frontend state.
+The experiment also highlighted the distinction between syntactically valid SQL, successful database execution, correct analytical results and correct business logic.
 
----
+These findings reinforce the importance of human governance and empirical evaluation in AI-powered business intelligence applications.
 
-# 🗄️ Database Models
+## Evaluation Framework
 
-The application uses SQLAlchemy models including:
+The custom evaluation framework measures:
 
-### User
+| Metric | Definition |
+|---|---|
+| SQL Validity | Percentage of generated queries accepted by the validator |
+| Execution Success | Percentage of attempts successfully executed |
+| Execution Accuracy | Percentage of attempts matching reference results |
+| Semantic Accuracy | Percentage of attempts assessed as logically correct |
+| Joint Accuracy | Percentage satisfying both execution and semantic correctness |
+| Feedback Coverage | Percentage of attempts retrieving verified knowledge |
+| Generation Latency | Time required to generate a SQL proposal |
 
-Stores:
+The evaluation framework includes:
 
-- account identity
-- email
-- full name
-- hashed password
-- role
-- account status
-- token version
-- timestamps
+- Reference SQL queries and frozen ground-truth results.
+- Dataset integrity verification using SHA-256 fingerprints.
+- Automated result comparison.
+- Manual semantic verification.
+- Alternating baseline and enhanced execution order.
+- Checkpoint-based benchmark recovery.
+- Category-wise performance analysis.
+- JSON and CSV report generation.
 
-### Dataset
-
-Stores:
-
-- dataset owner
-- dataset name
-- original filename
-- PostgreSQL table name
-- column metadata
-- row count
-- profile information
-- creation/update timestamps
-- last query time
-
-### QueryHistory
-
-Stores:
-
-- user
-- dataset
-- natural-language question
-- generated SQL
-- insight
-- result snapshot
-- row count
-- quality evaluation
-- RAG usage
-- correction status
-- execution time
-- report information
-
-### PasswordResetToken
-
-Stores secure metadata required for password recovery.
-
-Raw reset tokens are not persisted directly.
-
----
-
-# 🧠 RAG — Retrieval-Augmented Generation
-
-RAG provides Gemini with relevant project and database context before SQL generation.
-
-Knowledge sources include:
+## Project Structure
 
 ```text
-rag/knowledge_base/
-├── schema_context.md
-├── business_rules.md
-├── sample_queries.md
-├── srs_rules.md
-└── eval_rules.md
-```
-
-The retrieval layer helps provide:
-
-- database schema information
-- table relationships
-- business rules
-- sample SQL patterns
-- project constraints
-- evaluation rules
-
-This improves SQL generation quality while reducing irrelevant context.
-
----
-
-# 🤖 LangChain + Gemini
-
-LangChain coordinates the LLM-based components.
-
-It is used for:
-
-- prompt construction
-- Gemini integration
-- SQL generation
-- SQL correction
-- conversational memory
-- RAG retrieval
-
-The main LLM integration uses Google's Gemini models through LangChain.
-
----
-
-# 🛡️ SQL Validation & Correction
-
-Generated SQL does not go directly to PostgreSQL.
-
-```text
-Gemini
-  ↓
-Generated SQL
-  ↓
-SQL Validator
-  ↓
-Safe?
- ┌───────┴────────┐
-YES               NO
- ↓                 ↓
-Execute       Correction Loop
-                  ↓
-             Validate Again
-```
-
-This creates an additional safety boundary between AI generation and database execution.
-
----
-
-# 📊 SQL Quality Evaluation
-
-The evaluation layer checks whether generated SQL matches the user's requested analysis.
-
-Evaluation can consider:
-
-- detected intent
-- expected SQL behavior
-- required terms
-- unexpected or blocked tables
-- expected result columns
-- query quality
-
-Evaluation metadata is stored with the analysis history where applicable.
-
----
-
-# 📂 Project Structure
-
-```text
-agentic-sql-data-analyst/
+BizIntel-AI/
 │
 ├── agent1/
 │   ├── agent_controller.py
-│   ├── agent_workflow.py
-│   ├── correction_loop.py
-│   ├── memory.py
-│   ├── tools.py
-│   ├── insights.py
-│   ├── chart_generator.py
-│   ├── export_report.py
-│   └── history_store.py
+│   ├── approval_store.py
+│   ├── approved_executor.py
+│   ├── business_analytics.py
+│   ├── ai_insights.py
+│   ├── insight_service.py
+│   ├── feedback_store.py
+│   ├── feedback_service.py
+│   ├── result_store.py
+│   ├── history_store.py
+│   ├── visualization.py
+│   └── tools.py
 │
 ├── api/
 │   ├── main.py
-│   ├── auth.py
-│   ├── security.py
-│   ├── dependencies.py
-│   └── email_service.py
+│   ├── approvals.py
+│   ├── feedback.py
+│   └── dependencies.py
 │
 ├── database/
-│   ├── user_models.py
-│   └── migrate.py
-│
-├── migrations/
-│   ├── env.py
-│   ├── script.py.mako
-│   └── versions/
-│       ├── 20260720_0001_initial_multi_user.py
-│       └── 20260720_0002_account_recovery_metadata.py
+│   └── user_models.py
 │
 ├── practice/
 │   ├── config.py
 │   ├── load_data.py
-│   ├── prompt_template.py
-│   ├── run_query.py
 │   ├── schema_reader.py
 │   ├── sql_generator.py
 │   └── sql_validator.py
 │
 ├── rag/
+│   ├── knowledge_base/
+│   │   ├── business_rules.md
+│   │   ├── schema_context.md
+│   │   ├── sample_queries.md
+│   │   ├── eval_rules.md
+│   │   └── srs_rules.md
 │   ├── build_index.py
 │   ├── retriever.py
-│   └── knowledge_base/
+│   ├── feedback_embeddings.py
+│   └── feedback_retriever.py
 │
-├── evals/
-│   ├── sql_quality_evaluator.py
-│   ├── rag_evaluator.py
-│   ├── eval_cases.py
-│   └── run_evals.py
-│
-├── tests/
-│   ├── test_api_contract.py
-│   ├── test_auth_security.py
-│   ├── test_dataset_ownership.py
-│   ├── test_migration_bootstrap.py
-│   ├── test_dashboard_endpoints.py
-│   ├── test_report_export.py
-│   ├── test_sql_validator.py
-│   └── test_tools_security.py
+├── evaluation/
+│   ├── datasets/
+│   │   ├── pilot_questions.json
+│   │   └── final_questions.json
+│   ├── results/
+│   │   ├── final_ground_truth.json
+│   │   ├── final_benchmark.json
+│   │   ├── final_benchmark_summary.json
+│   │   └── final_benchmark_details.csv
+│   ├── result_comparator.py
+│   ├── verify_final_ground_truth.py
+│   ├── freeze_final_ground_truth.py
+│   ├── run_final_benchmark.py
+│   └── final_metrics.py
 │
 ├── app.py
 ├── api_client.py
+├── feedback_ui.py
 ├── frontend_utils.py
-├── main.py
-├── alembic.ini
-├── pytest.ini
 ├── requirements.txt
 ├── .env.example
-├── run_backend.cmd
-├── run_frontend.cmd
-└── setup_windows.cmd
+├── .gitignore
+└── README.md
 ```
 
----
+## Installation and Setup
 
-# ⚙️ Installation
+### Prerequisites
 
-## 1. Clone Repository
+- Python 3.11
+- MySQL Server
+- Google Gemini API key
+- Git
+
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/ChakraborttySouvik/agentic-sql-data-analyst.git
-cd agentic-sql-data-analyst
+git clone <your-repository-url>
+cd BizIntel-AI
 ```
 
----
-
-## 2. Create Virtual Environment
-
-### Windows
+### 2. Create a Virtual Environment
 
 ```bash
-python -m venv venv
-venv\Scripts\activate
+python3.11 -m venv .venv
+source .venv/bin/activate
 ```
 
-### Linux/macOS
+For Windows:
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate
+.venv\Scripts\activate
 ```
 
----
-
-## 3. Install Dependencies
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
+### 4. Configure Environment Variables
 
-# 🔧 Environment Configuration
-
-Create `.env` from `.env.example`.
-
-Example:
+Create a `.env` file containing the required application configuration.
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 
 DB_HOST=localhost
-DB_NAME=analyst_db
-DB_USER=postgres
-DB_PASSWORD=your_postgresql_password
-DB_PORT=5432
+DB_PORT=3306
+DB_NAME=bizintel_ai
 
-API_BASE_URL=http://127.0.0.1:8000
+DB_USER=your_setup_user
+DB_PASSWORD=your_setup_password
 
-JWT_SECRET_KEY=replace_with_a_long_random_secret
-JWT_ACCESS_TOKEN_MINUTES=60
+DB_READ_USER=bizintel_reader
+DB_READ_PASSWORD=your_read_password
 
-APP_ENV=development
+DB_APP_USER=bizintel_app
+DB_APP_PASSWORD=your_app_password
+
+DB_HISTORY_USER=bizintel_history
+DB_HISTORY_PASSWORD=your_history_password
 ```
 
-Never commit the `.env` file or expose API keys/database credentials publicly.
+Configure any additional authentication variables required by the backend.
 
----
+Never commit API keys, database passwords or authentication secrets to GitHub.
 
-# 🗃️ Database Setup
+### 5. Configure the Database
 
-Create a PostgreSQL database:
+Create the MySQL database, analytical tables, application tables and restricted database accounts before starting the application.
 
-```text
-analyst_db
-```
-
-Then configure its credentials in `.env`.
-
----
-
-## Run Database Migrations
-
-The application uses **Alembic** for version-controlled database schema migrations.
-
-Run:
-
-```bash
-python -m database.migrate
-```
-
-A successful migration should finish with:
-
-```text
-Database schema is at the latest revision.
-```
-
----
-
-# 📦 Load Demo Ecommerce Data
-
-The repository contains sample ecommerce CSV files:
-
-```text
-practice/customers.csv
-practice/products.csv
-practice/orders.csv
-practice/order_items.csv
-```
-
-Load them using:
+Load the analytical dataset:
 
 ```bash
 python -m practice.load_data
 ```
 
----
-
-# 🔎 Build RAG Index
-
-Build the local vector index:
+### 6. Build the Static RAG Index
 
 ```bash
 python -m rag.build_index
 ```
 
-Generated vector-index files should remain local and do not need to be committed to Git.
-
----
-
-# ▶️ Running the Application
-
-Two processes are required.
-
-## Terminal 1 — FastAPI Backend
+### 7. Start the FastAPI Backend
 
 ```bash
-uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
+uvicorn api.main:app --reload
 ```
 
-Backend:
+API documentation:
 
 ```text
-http://127.0.0.1:8000
+http://localhost:8000/docs
 ```
 
-Swagger API documentation:
+### 8. Start the Streamlit Frontend
 
-```text
-http://127.0.0.1:8000/docs
-```
-
-Health endpoint:
-
-```text
-http://127.0.0.1:8000/health
-```
-
----
-
-## Terminal 2 — Streamlit Frontend
+Open a separate terminal:
 
 ```bash
+source .venv/bin/activate
 streamlit run app.py
 ```
 
-Frontend:
+Application:
 
 ```text
 http://localhost:8501
 ```
 
----
+## Running the Evaluation
 
-# 🌐 Main API Capabilities
-
-The FastAPI backend provides endpoints for:
-
-### Authentication
-
-```text
-POST   /auth/register
-POST   /auth/login
-GET    /auth/me
-POST   /auth/forgot-password
-POST   /auth/reset-password
-POST   /auth/change-password
-```
-
-### Dataset Management
-
-```text
-POST   /datasets/upload
-GET    /datasets
-GET    /datasets/{dataset_id}
-PUT    /datasets/{dataset_id}
-DELETE /datasets/{dataset_id}
-GET    /datasets/{dataset_id}/preview
-GET    /datasets/{dataset_id}/download
-```
-
-### Analytics
-
-```text
-POST   /query
-POST   /query/demo
-```
-
-### History & Reports
-
-```text
-GET    /history
-DELETE /history
-GET    /history/{dataset_id}
-DELETE /history/item/{history_id}
-GET    /reports/{history_id}/download
-```
-
-### Dashboard
-
-The backend also provides endpoints for dashboard metrics, revenue analysis, products, orders, countries, and monthly trends.
-
-Interactive API documentation is automatically generated by FastAPI at `/docs`.
-
----
-
-# 💬 Example Questions
-
-Users can ask questions such as:
-
-```text
-Show the first 20 records.
-```
-
-```text
-What is the total quantity by customer name?
-```
-
-```text
-Which customer has the highest average quantity?
-```
-
-```text
-Show the quantity trend over date.
-```
-
-For the ecommerce demo:
-
-```text
-Show total revenue.
-```
-
-```text
-Show revenue by category.
-```
-
-```text
-Show the top 5 products by revenue.
-```
-
-```text
-Show monthly revenue trend.
-```
-
----
-
-# 🧪 Testing
-
-The project uses Pytest.
-
-Run:
+Generate the reference results:
 
 ```bash
-pytest
+python -m evaluation.verify_final_ground_truth
 ```
 
-The test suite covers areas including:
+Review and freeze the ground truth:
 
-- API contracts
-- authentication security
-- dataset ownership
-- migration bootstrap
-- SQL validation
-- correction security
-- tool security
-- dashboard endpoints
-- report generation
-- frontend/API helper behavior
-
----
-
-# 🔒 Security Design Summary
-
-The platform applies multiple security layers:
-
-```text
-Authentication
-      ↓
-JWT Verification
-      ↓
-Dataset Ownership
-      ↓
-RAG-Grounded Generation
-      ↓
-SQL Policy Validation
-      ↓
-Read-Only Execution
-      ↓
-Bounded Results
-      ↓
-Auditable History
+```bash
+python -m evaluation.freeze_final_ground_truth
 ```
 
-Security-sensitive credentials are supplied through environment variables rather than hard-coded into the source code.
+Run the final A/B benchmark:
 
----
+```bash
+python -m evaluation.run_final_benchmark
+```
 
-# 🚀 Future Enhancements
+Generate the performance report:
 
-Potential extensions include:
+```bash
+python -m evaluation.final_metrics
+```
 
-- Docker/container deployment
-- Redis-backed distributed rate limiting
-- additional database connectors
-- role-based access control
-- cloud deployment
-- expanded automated evaluation
-- additional visualization types
-- enterprise SSO
-- larger-scale vector databases
-- monitoring and observability
+The benchmark supports checkpoint recovery, allowing interrupted evaluations to resume without repeating completed attempts.
 
----
+The generated CSV results can also be imported into Power BI or Tableau for additional performance analysis.
 
-# 🎓 Project Context
+## Security Design
 
-This project was developed as part of the **PG Diploma in Big Data Analytics (PGCP-BDA)** program at **C-DAC Bengaluru**.
+BizIntel AI follows a defense-in-depth approach to database interaction.
 
-The objective is to demonstrate the integration of:
+- Generated SQL cannot execute through the standard analytical workflow without human approval.
+- Edited queries must pass SQL validation before approval.
+- Execution is restricted to the approved SQL revision.
+- Analytical database credentials have read-only permissions.
+- Authentication and ownership checks restrict access to user-specific analyses.
+- Verified feedback remains isolated by user.
+- External AI processing requires consent for stored-result insights and verified-feedback reuse.
+- Execution results and approval states are persisted for accountability.
 
-- Generative AI
-- Retrieval-Augmented Generation
-- Natural-Language-to-SQL
-- Database engineering
-- Backend API development
-- Authentication and security
-- Data analytics
-- Interactive visualization
-- Automated evaluation
+These safeguards reduce operational risks but do not replace a comprehensive production security audit.
 
-into a single end-to-end analytics platform.
+## Limitations
 
----
+- Evaluation is based on a single relational database and 50 unique questions.
+- Verified feedback retrieval currently uses a limited reference knowledge collection.
+- Complex subqueries and multi-stage aggregations remain challenging.
+- Semantic evaluation depends on manual analyst judgment.
+- Feedback retrieval increases generation latency.
+- LLM responses can vary between repeated runs.
+- External AI functionality depends on API availability and rate limits.
+- Benchmark results do not establish generalized production performance.
 
-# 📄 License
+## Future Enhancements
 
-This project is available under the MIT License.
+- Support for additional database engines.
+- Automated schema onboarding.
+- Larger verified business knowledge collections.
+- Hybrid semantic and keyword retrieval.
+- Advanced SQL semantic validation.
+- Multi-database analytical workflows.
+- Enterprise role-based access control.
+- Automated business report generation.
+- Power BI integration.
+- Cloud deployment and production monitoring.
+- Larger external benchmarks and repeated experimental trials.
 
----
+## Conclusion
 
-## ⭐ Agentic SQL Data Analyst
+BizIntel AI demonstrates how generative AI, relational databases, business analytics and human governance can be integrated into a unified analytical platform.
 
-**Ask questions in natural language. Generate safe SQL. Analyze data intelligently.**
+Rather than treating AI-generated SQL as inherently trustworthy, the system emphasizes contextual generation, deterministic validation, analyst accountability and measurable performance.
+
+The project combines practical data analytics with modern AI engineering to support transparent, controlled and data-driven business decision-making.
+
+## Acknowledgments
+
+This project builds upon an existing agentic SQL data analyst codebase and extends it with MySQL integration, human-governed SQL execution, verified analyst-feedback retrieval, persistent analytical workflows and comparative performance evaluation.
+
+Technologies and frameworks used include Google Gemini, LangChain, FAISS, MySQL, FastAPI, Streamlit and Plotly.
+
+
+## Author
+
+**Umang Yadav**
+
+B.Tech — Electronics and Communication Engineering
+
+Interests: Data Analytics, Business Intelligence, SQL, Machine Learning and Generative AI.
+
+
+## License
+
+Original contributions to BizIntel AI are licensed under the
+[MIT License](LICENSE).
+
+Copyright © 2026 Umang Yadav.
+
+Third-party and upstream components remain subject to their
+respective licensing terms.

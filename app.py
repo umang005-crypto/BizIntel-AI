@@ -10,8 +10,16 @@ from typing import Any, Callable
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+from agent1.visualization import create_visualization
 
 from api_client import (
+
+    generate_proposal_api,
+    get_proposal_api,
+    edit_proposal_api,
+    approve_proposal_api,
+    reject_proposal_api,
+    execute_proposal_api,
     change_password_api,
     clear_history_api,
     dashboard_metrics_api,
@@ -38,6 +46,9 @@ from api_client import (
     run_query_api,
     top_products_api,
     upload_dataset_api,
+    generate_analysis_insights_api,
+    get_analysis_history_api,
+    get_analysis_result_api,
 )
 from frontend_utils import (
     available_chart_types,
@@ -58,17 +69,15 @@ from frontend_utils import (
 )
 
 
-APP_NAME = "Agentic SQL Analyst"
-APP_TAGLINE = "Secure, AI-assisted analytics for business data"
+APP_NAME = "BizIntel AI"
+APP_TAGLINE = "Human-governed business intelligence copilot"
 NAVIGATION = [
     "Home",
     "Demo Dashboard",
-    "My Datasets",
-    "Upload Dataset",
     "Query Studio",
+    "Analysis History",
+    "Verified Knowledge",
     "Results",
-    "Query History",
-    "Reports",
     "Profile & Security",
     "Project Info",
 ]
@@ -84,11 +93,16 @@ DEMO_QUESTIONS = [
 ]
 
 PAGE_META = {
+    "Verified Knowledge": (
+        "Analyst knowledge",
+        "Verified Knowledge",
+        "Manage reusable analyst-verified SQL examples.",
+    ),
     "Home": ("Analytics workspace", "Welcome to your decision intelligence hub", "Move from a business question to governed, explainable analysis in one workspace."),
     "Demo Dashboard": ("Executive performance", "Ecommerce demo dashboard", "Monitor the preloaded business dataset with live KPIs and interactive performance views."),
     "My Datasets": ("Data workspace", "Your governed datasets", "Inspect, profile, query, rename, export, and safely manage every dataset you own."),
     "Upload Dataset": ("Data onboarding", "Import a new dataset", "Validate a CSV or Excel workbook, preview its shape, and create a private analytics table."),
-    "Query Studio": ("Agentic analysis", "Ask a business question", "Generate table-scoped read-only SQL, evaluate it, execute it, and explain the result."),
+    "Query Studio": ("Agentic analysis", "Ask a business question", "Generate SQL, review and approve it, execute safely, and verify business correctness."),
     "Results": ("Analysis output", "Results and visualizations", "Review the insight, interactive chart, source data, SQL policy checks, and report artifact."),
     "Query History": ("Audit trail", "Query history", "Search, filter, reopen, and rerun your private analysis history."),
     "Reports": ("Decision records", "Report center", "Package analysis context, SQL, results, quality, and retrieval metadata for review."),
@@ -232,6 +246,10 @@ st.markdown(
 
 
 STATE_DEFAULTS = {
+    "active_proposal": None,
+    "sql_draft": "",
+    "analyst_feedback": "",
+    "approval_notice": None,
     "token": None,
     "user": None,
     "page": "Home",
@@ -244,6 +262,9 @@ STATE_DEFAULTS = {
     "dataset_downloads": {},
     "report_downloads": {},
     "inspected_dataset_id": None,
+    "history_offset": 0,
+    "history_selected_id": None,
+    "history_result": None,
 }
 for state_key, default_value in STATE_DEFAULTS.items():
     st.session_state.setdefault(state_key, default_value)
@@ -284,7 +305,10 @@ def api_error(response: dict[str, Any] | None, *, show: bool = True) -> bool:
 
 
 def page_header(page: str, badges: list[tuple[str, str]] | None = None) -> None:
-    eyebrow, title, copy = PAGE_META[page]
+    eyebrow, title, copy = PAGE_META.get(
+        page,
+        ("BIZINTEL AI", page, "Explore business analytics."),
+    )
     badge_html = "".join(f'<span class="pill {safe_html(kind)}">{safe_html(label)}</span>' for label, kind in (badges or []))
     st.markdown(
         f"""
@@ -338,7 +362,7 @@ def auth_hero() -> None:
           <div>
             <div class="hero-kicker">Agentic SQL Analyst</div>
             <div class="auth-title">From plain English<br>to trusted SQL analysis.</div>
-            <div class="auth-copy">Sign in to explore the preloaded ecommerce dataset or analyze your own CSV and Excel data with generated PostgreSQL, interactive charts, business insights, quality checks, and reports.</div>
+            <div class="auth-copy">Sign in to explore business data using human-approved MySQL queries, interactive charts, AI insights, and verified analyst knowledge.</div>
             <div class="auth-points">
               <div class="auth-point">Read-only SQL policy</div>
               <div class="auth-point">Private dataset ownership</div>
@@ -500,7 +524,7 @@ def render_authentication() -> None:
 def render_sidebar(user: dict[str, Any], datasets: list[dict[str, Any]]) -> None:
     with st.sidebar:
         st.markdown(
-            '<div class="brand"><div class="brand-row"><div class="brand-mark">A</div><div><div class="brand-name">Agentic SQL</div><div class="brand-copy">Analytics control plane</div></div></div></div>',
+            '<div class="brand"><div class="brand-row"><div class="brand-mark">A</div><div><div class="brand-name">BizIntel AI</div><div class="brand-copy">Human-governed analytics</div></div></div></div>',
             unsafe_allow_html=True,
         )
         st.markdown(
@@ -520,7 +544,7 @@ def render_sidebar(user: dict[str, Any], datasets: list[dict[str, Any]]) -> None
 
         st.divider()
         st.caption("ACTIVE DATA CONTEXT")
-        mode_label = "Demo ecommerce" if st.session_state.analysis_mode == "Ecommerce Demo" else "Uploaded dataset"
+        mode_label = "Ecommerce database" if st.session_state.analysis_mode == "Ecommerce Demo" else "Uploaded dataset"
         st.markdown(f'<span class="pill blue">{safe_html(mode_label)}</span>', unsafe_allow_html=True)
         if datasets:
             ids = [item["id"] for item in datasets]
@@ -537,7 +561,7 @@ def render_sidebar(user: dict[str, Any], datasets: list[dict[str, Any]]) -> None
             )
             st.session_state.selected_dataset_id = sidebar_dataset
         else:
-            st.caption("No uploaded datasets yet")
+            st.caption("Four business tables available")
 
         st.divider()
         if st.button("Sign out", width="stretch", key="sidebar_signout"):
@@ -600,7 +624,7 @@ def render_home(datasets: list[dict[str, Any]]) -> None:
     st.write("")
     section_heading("Enterprise analytics, end to end", "The experience combines governed execution with transparent AI assistance.")
     features = [
-        ("01", "Natural language to SQL", "Schema-aware generation turns business questions into PostgreSQL without exposing prompt internals."),
+        ("01", "Natural language to SQL", "Schema-aware generation turns business questions into MySQL without exposing prompt internals."),
         ("02", "Policy-first execution", "A table allowlist, read-only parser, timeout, and result limit protect every query path."),
         ("03", "RAG transparency", "See whether fixed project knowledge, schema context, or dataset metadata supported the generation."),
         ("04", "SQL quality checks", "Separate safety, execution, relevance, and result-alignment signals support informed review."),
@@ -645,7 +669,7 @@ def _dashboard_call(call: Callable[[str], dict[str, Any]]) -> dict[str, Any]:
 def render_demo_dashboard() -> None:
     page_header(
         "Demo Dashboard",
-        [("Live PostgreSQL", "good"), ("4-table ecommerce model", "blue"), ("All-time view", "")],
+        [("Live MySQL", "good"), ("4-table ecommerce model", "blue"), ("All-time view", "")],
     )
     if st.button("Refresh dashboard", key="refresh_dashboard"):
         st.rerun()
@@ -674,7 +698,7 @@ def render_demo_dashboard() -> None:
         }
         failed_labels = [panel_labels[name] for name in unavailable]
         if len(unavailable) == len(responses):
-            st.warning("The ecommerce demo dashboard could not be loaded. Confirm the backend and PostgreSQL demo tables are available.")
+            st.warning("The ecommerce demo dashboard could not be loaded. Confirm the backend and MySQL demo tables are available.")
         else:
             st.warning(f"Unavailable dashboard panel{'s' if len(failed_labels) != 1 else ''}: {', '.join(failed_labels)}. Other live panels are shown below.")
 
@@ -1040,7 +1064,7 @@ def render_upload_dataset() -> None:
             st.info("Excel workbooks can target a specific worksheet before import.")
     with upload_area:
         with st.container(border=True):
-            section_heading("Choose source data", "Preview the structure before committing it to PostgreSQL.")
+            section_heading("Choose source data", "Preview the structure before committing it to MySQL.")
             uploaded = st.file_uploader("Drop a CSV or Excel workbook", type=["csv", "xlsx"], accept_multiple_files=False)
             if not uploaded:
                 empty_state("Drop a file here or browse your device. Nothing is uploaded until you confirm the import.")
@@ -1119,133 +1143,564 @@ def _clear_query_text() -> None:
     st.session_state.query_text = ""
 
 
-def render_query_studio(datasets: list[dict[str, Any]]) -> None:
-    active_dataset = selected_dataset(datasets)
-    page_header(
-        "Query Studio",
-        [("Natural language → PostgreSQL", "blue"), ("Read-only enforced", "good"), ("Correction loop", "")],
+def render_ai_insights(result: dict) -> None:
+
+    st.divider()
+
+    st.subheader("AI Business Insights")
+
+    st.caption(
+        "Generate business findings, recommendations "
+        "and limitations from approved analysis results."
     )
 
-    selector_left, context_right = st.columns([1.3, 0.7], gap="large")
-    with selector_left:
-        st.session_state.analysis_mode = st.radio(
-            "Analysis mode",
-            ["Ecommerce Demo", "My Uploaded Dataset"],
-            index=0 if st.session_state.analysis_mode == "Ecommerce Demo" else 1,
-            horizontal=True,
-            key="query_mode_widget",
-        )
-    with context_right:
-        if st.session_state.analysis_mode == "Ecommerce Demo":
-            st.markdown('<span class="pill blue">customers · products · orders · order_items</span>', unsafe_allow_html=True)
-        elif active_dataset:
-            st.markdown(f'<span class="pill good">Selected: {safe_html(active_dataset.get("dataset_name"))}</span>', unsafe_allow_html=True)
+    approval_id = result["approval_id"]
+    token = st.session_state.token
 
-    if st.session_state.analysis_mode == "My Uploaded Dataset":
-        if not datasets:
-            empty_state("Upload a dataset before opening the private-data query workflow.")
-            if st.button("Upload a dataset", type="primary"):
-                navigate("Upload Dataset")
-            return
-        dataset_ids = [item["id"] for item in datasets]
-        if st.session_state.selected_dataset_id not in dataset_ids:
-            st.session_state.selected_dataset_id = dataset_ids[0]
-        st.session_state.setdefault("query_dataset_widget", st.session_state.selected_dataset_id)
-        if st.session_state.query_dataset_widget not in dataset_ids:
-            st.session_state.query_dataset_widget = st.session_state.selected_dataset_id
-        query_dataset_id = st.selectbox(
-            "Dataset",
-            dataset_ids,
-            format_func=lambda item_id: next(
-                f"{item['dataset_name']} · {int(item.get('row_count') or 0):,} rows"
-                for item in datasets
-                if item["id"] == item_id
-            ),
-            key="query_dataset_widget",
+    existing_insight = result.get("ai_insight")
+
+    # Display an already generated insight.
+    if existing_insight:
+
+        st.success("Saved AI interpretation available.")
+
+        st.markdown(existing_insight)
+
+        st.caption(
+            "AI-generated interpretation. "
+            "Verify findings before making business decisions."
         )
-        st.session_state.selected_dataset_id = query_dataset_id
-        active_dataset = selected_dataset(datasets)
-        with st.expander("Schema context", expanded=True):
-            schema_search = st.text_input("Search schema", placeholder="Find a column", key="query_schema_search").strip().lower()
-            columns = active_dataset.get("columns", []) if active_dataset else []
-            visible_columns = [
-                column for column in columns
-                if not schema_search or schema_search in str(column.get("name") if isinstance(column, dict) else column).lower()
-            ]
-            chips = "".join(
-                f'<span class="schema-chip">{safe_html(column.get("name") if isinstance(column, dict) else column)} <span style="color:#94A3B8">{safe_html(column.get("type", "") if isinstance(column, dict) else "")}</span></span>'
-                for column in visible_columns
+
+        st.download_button(
+            "Download AI Insights",
+            data=existing_insight.encode("utf-8"),
+            file_name="bizintel_insights.md",
+            mime="text/markdown",
+            key=f"download_insight_{approval_id}",
+            width="stretch",
+        )
+
+        return
+
+    # Do not generate insights for empty results.
+    if not result.get("result"):
+
+        st.info("No records available for interpretation.")
+
+        return
+
+    # Explicit consent for external AI processing.
+    consent = st.checkbox(
+        "I consent to sending the business question, "
+        "approved SQL, selected result rows and analytical "
+        "summary to Gemini.",
+        key=f"insight_consent_{approval_id}",
+    )
+
+    generate_clicked = st.button(
+        "Generate AI Insights",
+        type="primary",
+        width="stretch",
+        disabled=not consent,
+        key=f"generate_insight_{approval_id}",
+    )
+
+    if generate_clicked:
+
+        with st.spinner(
+            "Gemini is analyzing the approved results..."
+        ):
+
+            response = generate_analysis_insights_api(
+                token,
+                approval_id,
             )
-            st.markdown(chips or '<span class="schema-chip">No matching columns</span>', unsafe_allow_html=True)
-            st.caption("Only this dataset's physical table is included in the SQL allowlist and correction context.")
+
+        if not api_error(response):
+
+            if response.get("ai_insight"):
+
+                st.session_state.last_result = {
+                    **result,
+                    **response,
+                }
+
+                st.rerun()
+
+            else:
+
+                st.info(
+                    response.get(
+                        "insight_message",
+                        "No AI interpretation was returned.",
+                    )
+                )
+
+
+from feedback_ui import (
+    render_business_verification,
+    render_verified_knowledge,
+)
+
+
+def render_query_studio(datasets: list[dict[str, Any]]) -> None:
+
+    page_header(
+        "Query Studio",
+        [
+            ("Natural language → MySQL", "blue"),
+            ("Read-only enforced", "good"),
+            ("Human approval required", "blue"),
+        ],
+    )
+
+    token = st.session_state.token
+
+    notice = st.session_state.pop("approval_notice", None)
+
+    if notice:
+        st.success(notice)
+
+    st.caption(
+        "Business tables: customers · products · orders · order_items"
+    )
+
+    # ------------------------------------------
+    # 1. Question composer
+    # ------------------------------------------
 
     with st.container(border=True):
-        section_heading("Suggested questions", "Choose a starting point or write a specific metric, grouping, time range, and filter.")
-        suggestions = DEMO_QUESTIONS[:4] if st.session_state.analysis_mode == "Ecommerce Demo" else suggested_questions(active_dataset.get("columns") if active_dataset else [])
-        suggestion_columns = st.columns(2)
-        for index, question in enumerate(suggestions):
-            with suggestion_columns[index % 2]:
-                _question_button(question, f"suggestion_{st.session_state.analysis_mode}_{index}")
 
-    with st.container(border=True):
-        section_heading("Question composer", "The platform returns safe SQL and high-level processing metadata, never private model reasoning.")
-        question = st.text_area(
+        section_heading(
             "Business question",
+            "Generate SQL for review before executing any analysis."
+        )
+
+        question = st.text_area(
+            "Enter your business question",
             key="query_text",
             height=130,
             max_chars=2000,
-            placeholder="Example: Show total revenue by category, sorted highest to lowest",
+            placeholder="Show total number of orders",
         )
-        composer_left, composer_middle, composer_right = st.columns([0.45, 0.45, 1.1])
-        with composer_left:
-            run_clicked = st.button("Run analysis", type="primary", width="stretch", key="run_analysis")
-        with composer_middle:
-            st.button("Clear", width="stretch", key="clear_question", on_click=_clear_query_text)
-        with composer_right:
-            st.caption("Tip: name the measure and grouping. For example, “average order value by country.”")
 
-    if run_clicked:
+        use_verified_feedback = st.checkbox(
+            "Use my verified analyst feedback",
+            value=False,
+            key="feedback_retrieval_consent",
+            help=(
+                "Allow relevant historical questions, verified "
+                "SQL and analyst explanations to be sent to Gemini."
+            ),
+        )
+
+        if use_verified_feedback:
+            st.caption(
+                "Relevant verified examples may be included "
+                "in this Gemini generation request. "
+                "Human approval remains mandatory."
+            )
+
+        generate_clicked = st.button(
+            "Generate SQL",
+            type="primary",
+            width="stretch",
+            key="generate_sql_button",
+        )
+
+    if generate_clicked:
+
         cleaned_question = " ".join(question.split())
+
         if not cleaned_question:
-            st.warning("Enter a business question before running the analysis.")
+            st.warning("Enter a business question.")
             return
+
         if _unsafe_question(cleaned_question):
-            st.error("This workspace accepts analytics questions only. Requests to modify data or database objects are blocked.")
-            return
-        if st.session_state.analysis_mode == "My Uploaded Dataset" and not active_dataset:
-            st.warning("Select a dataset before running the analysis.")
+            st.error("Only read-only analytics questions are allowed.")
             return
 
-        with st.status("Running governed analysis…", expanded=True) as status:
-            st.write("Reading the authorized schema and retrieving safe context")
-            st.write("Generating PostgreSQL and enforcing the read-only table policy")
-            if st.session_state.analysis_mode == "Ecommerce Demo":
-                response = run_demo_query_api(st.session_state.token, cleaned_question)
-                dataset_name = "Ecommerce demo"
-                dataset_id = None
-            else:
-                response = run_query_api(st.session_state.token, int(active_dataset["id"]), cleaned_question)
-                dataset_name = active_dataset.get("dataset_name", "Uploaded dataset")
-                dataset_id = active_dataset.get("id")
-            if response.get("error"):
-                status.update(label="Analysis could not be completed", state="error")
-            else:
-                st.write("Executing inside a read-only transaction and evaluating result quality")
-                st.write("Preparing insight, visualization metadata, history, and report")
-                status.update(label="Analysis complete", state="complete")
+        with st.spinner("Retrieving context and generating SQL..."):
+
+            response = generate_proposal_api(
+                token,
+                cleaned_question,
+                use_verified_feedback=use_verified_feedback,
+            )
+
         if not api_error(response):
-            response["_ui_dataset_name"] = dataset_name
-            response["_ui_mode"] = st.session_state.analysis_mode
-            response["dataset_id"] = response.get("dataset_id", dataset_id)
-            response["timestamp"] = response.get("generated_at") or response.get("created_at") or datetime.now(timezone.utc).isoformat()
-            response["row_count"] = response.get("row_count", len(response.get("result") or []))
-            st.session_state.last_result = response
-            navigate("Results")
 
-    if st.session_state.last_result:
-        st.info("A completed analysis is available in Results.")
-        if st.button("Open latest result", key="open_latest_result"):
-            navigate("Results")
+            st.session_state.active_proposal = response
+            st.session_state.sql_draft = response["proposed_sql"]
+            st.session_state.analyst_feedback = ""
+            st.session_state.last_result = None
+
+            st.session_state.approval_notice = (
+                "SQL generated successfully. Human review required."
+            )
+
+            st.rerun()
+
+    # ------------------------------------------
+    # 2. Retrieve current proposal
+    # ------------------------------------------
+
+    proposal = st.session_state.active_proposal
+
+    if not proposal:
+        st.info("Generate a SQL proposal to begin your analysis.")
+        return
+
+    approval_id = proposal["approval_id"]
+    revision = proposal["revision"]
+    status = proposal["status"]
+    expired = bool(proposal.get("is_expired", False))
+
+    # ------------------------------------------
+    # 3. SQL review workspace
+    # ------------------------------------------
+
+    with st.container(border=True):
+
+        section_heading(
+            "SQL review workspace",
+            "Inspect the generated query before approving execution."
+        )
+
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric("Revision", revision)
+        col2.metric("Status", status.upper())
+        col3.metric(
+            "RAG retrieval",
+            "Used" if proposal.get("rag_used") else "Not used"
+        )
+
+        st.markdown("**Business question under review**")
+        st.write(proposal["question"])
+
+        with st.expander("Original AI-generated SQL", expanded=True):
+
+            st.code(
+                proposal["original_sql"],
+                language="sql"
+            )
+
+        st.markdown("**Analyst SQL editor**")
+
+        editable = status == "pending" and not expired
+
+        edited_sql = st.text_area(
+            "Review or modify SQL",
+            key="sql_draft",
+            height=200,
+            max_chars=20000,
+            disabled=not editable,
+        )
+
+        has_unsaved_changes = (
+            edited_sql != proposal["proposed_sql"]
+        )
+
+        if has_unsaved_changes:
+
+            st.warning(
+                "Unsaved SQL changes. Save and validate before approval."
+            )
+
+        else:
+
+            st.success(
+                proposal.get("validation_message")
+                or "Stored SQL passed validation."
+            )
+
+        feedback = st.text_area(
+            "Analyst feedback",
+            key="analyst_feedback",
+            max_chars=2000,
+            placeholder="Explain your correction or rejection...",
+            disabled=not editable,
+        )
+
+        with st.expander("Retrieved knowledge sources"):
+
+            sources = proposal.get("rag_sources") or []
+
+            if sources:
+                for source in sources:
+                    if source.startswith("verified_feedback:"):
+                        st.success(
+                            f"Verified analyst example: {source}"
+                        )
+                    else:
+                        st.write(f"Static knowledge: {source}")
+            else:
+                st.caption("No retrieval sources recorded.")
+
+        st.caption(f"Approval ID: {approval_id}")
+        st.caption(f"Expires at: {proposal.get('expires_at', 'Unknown')}")
+
+        if expired:
+            st.warning("This proposal has expired. Generate a new one.")
+
+    # ------------------------------------------
+    # 4. Human decision controls
+    # ------------------------------------------
+
+    save_col, approve_col, reject_col = st.columns(3)
+
+    with save_col:
+
+        save_clicked = st.button(
+            "Save & Validate",
+            width="stretch",
+            disabled=not editable or not has_unsaved_changes,
+        )
+
+    with approve_col:
+
+        approve_clicked = st.button(
+            "Approve SQL",
+            type="primary",
+            width="stretch",
+            disabled=not editable or has_unsaved_changes,
+        )
+
+    with reject_col:
+
+        reject_clicked = st.button(
+            "Reject SQL",
+            width="stretch",
+            disabled=not editable,
+        )
+
+    if save_clicked:
+
+        response = edit_proposal_api(
+            token,
+            approval_id,
+            revision,
+            edited_sql,
+            feedback,
+        )
+
+        if not api_error(response):
+
+            st.session_state.active_proposal = response
+
+            st.session_state.approval_notice = (
+                "SQL changes saved and validated successfully."
+            )
+
+            st.rerun()
+
+    if approve_clicked:
+
+        response = approve_proposal_api(
+            token,
+            approval_id,
+            revision,
+        )
+
+        if not api_error(response):
+
+            st.session_state.active_proposal = response
+
+            st.session_state.approval_notice = (
+                "SQL approved. Execution is now available."
+            )
+
+            st.rerun()
+
+    if reject_clicked:
+
+        response = reject_proposal_api(
+            token,
+            approval_id,
+            revision,
+            feedback,
+        )
+
+        if not api_error(response):
+
+            st.session_state.active_proposal = response
+
+            st.session_state.approval_notice = (
+                "SQL rejected. Execution has been blocked."
+            )
+
+            st.rerun()
+
+    # ------------------------------------------
+    # 5. Approved execution
+    # ------------------------------------------
+
+    st.divider()
+
+    section_heading(
+        "Query execution",
+        "Only the exact human-approved SQL revision can execute."
+    )
+
+    can_execute = (
+        status == "approved"
+        and not expired
+        and not has_unsaved_changes
+        and proposal.get("approved_sql") == proposal["proposed_sql"]
+    )
+
+    if can_execute:
+
+        st.success("Human approval verified in the stored proposal.")
+
+        st.code(
+            proposal["approved_sql"],
+            language="sql"
+        )
+
+    elif status == "pending":
+
+        st.info("Execution locked until human approval.")
+
+    elif status == "rejected":
+
+        st.error("This proposal was rejected.")
+
+    elif status == "executed":
+
+        st.success("This proposal has already been executed.")
+
+    elif status == "failed":
+
+        st.error("Execution failed. Generate a new proposal.")
+
+    execute_clicked = st.button(
+        "Execute Approved SQL",
+        type="primary",
+        width="stretch",
+        disabled=not can_execute,
+    )
+
+    if execute_clicked:
+
+        with st.spinner("Executing approved SQL in MySQL..."):
+
+            response = execute_proposal_api(
+                token,
+                approval_id,
+                revision,
+            )
+
+        if not api_error(response):
+
+            if (
+                response.get("executed") is True
+                and response.get("human_approved") is True
+            ):
+
+                st.session_state.last_result = response
+
+                st.session_state.active_proposal = {
+                    **proposal,
+                    "status": "executed",
+                }
+
+                st.session_state.approval_notice = (
+                    "Approved SQL executed successfully."
+                )
+
+                st.rerun()
+
+            else:
+                st.error("Execution was not confirmed.")
+
+        else:
+
+            # Check server state after a failed or timed-out request.
+            refreshed = get_proposal_api(token, approval_id)
+
+            if not api_error(refreshed, show=False):
+                st.session_state.active_proposal = refreshed
+                st.info(
+                    f"Current server status: {refreshed['status']}. "
+                    "Refresh the proposal before taking further action."
+                )
+
+    if st.button("Refresh proposal status", width="stretch"):
+
+        response = get_proposal_api(token, approval_id)
+
+        if not api_error(response):
+            st.session_state.active_proposal = response
+            st.rerun()
+
+    # ------------------------------------------
+    # 6. Display approved results
+    # ------------------------------------------
+
+    result = st.session_state.last_result
+
+    if result and result.get("approval_id") == approval_id:
+
+        with st.container(border=True):
+
+            section_heading(
+                "Approved analysis results",
+                "Data returned by the read-only MySQL connection."
+            )
+
+            st.success("Human-approved execution completed.")
+
+            frame = pd.DataFrame(
+                result["result"],
+                columns=result["columns"],
+            )
+
+            st.metric("Rows returned", len(frame))
+
+            st.dataframe(
+                frame,
+                width="stretch",
+                hide_index=True,
+            )
+            st.divider()
+            st.subheader("Business visualization")
+
+            try:
+                figure = create_visualization(
+                    result["columns"],
+                    result["result"],
+                )
+
+                if figure is not None:
+                    st.plotly_chart(
+                        figure,
+                        width="stretch",
+                        key=f"approved_chart_{approval_id}",
+                    )
+                else:
+                    st.info(
+                        "No suitable chart for this result."
+                    )
+
+            except Exception as exc:
+                st.error(f"Visualization failed: {exc}")
+
+            render_ai_insights(result)
+
+            render_business_verification(
+                result,
+                scope="query",
+            )
+
+            st.download_button(
+                "Download results as CSV",
+                data=frame.to_csv(index=False).encode("utf-8"),
+                file_name="bizintel_results.csv",
+                mime="text/csv",
+                width="stretch",
+            )
 
 
 def _result_dataset_name(response: dict[str, Any], datasets: list[dict[str, Any]]) -> str:
@@ -1765,7 +2220,7 @@ def render_project_info() -> None:
     api_healthy = not health.get("error") and health.get("status") == "healthy"
     page_header(
         "Project Info",
-        [("API online" if api_healthy else "API degraded", "good" if api_healthy else "warn"), ("PostgreSQL", "blue"), ("Gemini + RAG", "")],
+        [("API online" if api_healthy else "API degraded", "good" if api_healthy else "warn"), ("MySQL", "blue"), ("Gemini + RAG", "")],
     )
     with st.container(border=True):
         section_heading("Governed agent pipeline", "Each stage has a narrow responsibility and a graceful secondary-feature fallback.")
@@ -1774,7 +2229,7 @@ def render_project_info() -> None:
             ("02", "Schema context", "The selected demo model or private dataset schema becomes the only authorized generation context."),
             ("03", "RAG-assisted generation", "Gemini receives safe project knowledge and schema metadata, not credentials or another user's data."),
             ("04", "SQL policy gate", "Only one SELECT or WITH…SELECT statement may continue; blocked operations, tables, schemas, and unsafe functions fail closed."),
-            ("05", "Read-only execution", "PostgreSQL executes with a timeout, result bound, and selected-table allowlist."),
+            ("05", "Read-only execution", "MySQL executes with a timeout, result bound, and selected-table allowlist."),
             ("06", "Evaluation & delivery", "Quality checks, grounded insight, interactive charts, history, and authenticated reports complete the analysis."),
         ]
         for offset in range(0, len(stages), 3):
@@ -1805,7 +2260,7 @@ def render_project_info() -> None:
                 "Dataset IDs are rechecked against the authenticated owner",
                 "Uploaded queries allow exactly one physical dataset table",
                 "Demo queries allow only four ecommerce tables",
-                "Mutation and PostgreSQL system access are rejected",
+                "Mutation and MySQL system access are rejected",
                 "Downloads require owner-checked endpoints",
                 "Raw prompts, secrets, and filesystem paths stay hidden",
             ]:
@@ -1820,52 +2275,324 @@ def render_project_info() -> None:
         runtime[2].metric("Database", "Connected" if health.get("database") == "connected" else "Unavailable")
         runtime[3].metric("SQL mode", "Read only")
         if not api_healthy:
-            st.warning("The backend or database is not fully available. Start the FastAPI service and verify PostgreSQL configuration.")
+            st.warning("The backend or database is not fully available. Start the FastAPI service and verify MySQL configuration.")
+
+def render_analysis_history() -> None:
+
+    page_header(
+        "Analysis History",
+        [
+            ("Persistent storage", "good"),
+            ("Human approved", "blue"),
+        ],
+    )
+
+    st.caption(
+        "Reopen previously executed analyses "
+        "without running SQL again."
+    )
+
+    token = st.session_state.token
+
+    page_size = 10
+    offset = st.session_state.history_offset
+
+    # 1. Retrieve saved analysis metadata.
+    with st.spinner("Loading analysis history..."):
+
+        response = get_analysis_history_api(
+            token,
+            limit=page_size + 1,
+            offset=offset,
+        )
+
+    if api_error(response):
+        return
+
+    all_records = response.get("records", [])
+
+    has_next = len(all_records) > page_size
+
+    records = all_records[:page_size]
+
+    # 2. Display page-level metrics.
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Analyses on page",
+        len(records),
+    )
+
+    col2.metric(
+        "Human approved",
+        len(records),
+    )
+
+    col3.metric(
+        "AI reports saved",
+        sum(
+            bool(record.get("has_ai_insight"))
+            for record in records
+        ),
+    )
+
+    st.divider()
+
+    if not records:
+        st.info("No saved analyses on this page.")
+
+    # 3. Display individual history records.
+    for record in records:
+
+        approval_id = record["approval_id"]
+
+        with st.container(border=True):
+
+            st.markdown("**Business question**")
+
+            st.write(record["question"])
+
+            st.caption(
+                f"Executed: {record['created_at']} | "
+                f"Revision: {record['revision']} | "
+                f"Rows: {record['row_count']}"
+            )
+
+            if record.get("has_ai_insight"):
+                st.success("AI insights saved")
+            else:
+                st.caption("AI insights not generated")
+
+            if st.button(
+                "Open analysis",
+                key=f"history_open_{approval_id}",
+                width="stretch",
+            ):
+
+                with st.spinner("Retrieving saved analysis..."):
+
+                    result = get_analysis_result_api(
+                        token,
+                        approval_id,
+                    )
+
+                if not api_error(result):
+
+                    st.session_state.history_selected_id = (
+                        approval_id
+                    )
+
+                    st.session_state.history_result = result
+
+                    st.rerun()
+
+    # 4. Pagination.
+    previous_col, page_col, next_col = st.columns(3)
+
+    with previous_col:
+
+        if st.button(
+            "Previous",
+            disabled=offset == 0,
+            width="stretch",
+        ):
+
+            st.session_state.history_offset = max(
+                0,
+                offset - page_size,
+            )
+
+            st.rerun()
+
+    with page_col:
+
+        st.write(f"Page {offset // page_size + 1}")
+
+    with next_col:
+
+        if st.button(
+            "Next",
+            disabled=not has_next,
+            width="stretch",
+        ):
+
+            st.session_state.history_offset = (
+                offset + page_size
+            )
+
+            st.rerun()
+
+    # 5. Restore selected analysis.
+    result = st.session_state.history_result
+
+    if not result:
+        return
+
+    st.divider()
+
+    with st.container(border=True):
+
+        st.subheader("Saved Analysis")
+
+        st.success(
+            "Retrieved from persistent storage. "
+            "SQL was not re-executed."
+        )
+
+        st.write(result["question"])
+
+        st.markdown("**Human-approved SQL**")
+
+        st.code(
+            result["sql"],
+            language="sql",
+        )
+
+        frame = pd.DataFrame(
+            result["result"],
+            columns=result["columns"],
+        )
+
+        st.metric(
+            "Result rows",
+            len(frame),
+        )
+
+        st.dataframe(
+            frame,
+            width="stretch",
+            hide_index=True,
+        )
+
+        # 6. Restore visualization.
+        st.subheader("Business Visualization")
+
+        try:
+
+            figure = create_visualization(
+                result["columns"],
+                result["result"],
+            )
+
+            if figure is not None:
+
+                st.plotly_chart(
+                    figure,
+                    width="stretch",
+                    key=(
+                        f"history_chart_"
+                        f"{result['approval_id']}"
+                    ),
+                )
+
+            else:
+                st.info("No suitable visualization.")
+
+        except Exception:
+            st.warning("Visualization unavailable.")
+
+        # 7. Display saved AI interpretation.
+        st.subheader("AI Business Insights")
+
+        if result.get("ai_insight"):
+
+            st.markdown(result["ai_insight"])
+
+            st.caption(
+                "Previously generated AI interpretation. "
+                "Verify findings before business decisions."
+            )
+
+            st.download_button(
+                "Download AI Insights",
+                data=result["ai_insight"].encode("utf-8"),
+                file_name="saved_insights.md",
+                mime="text/markdown",
+                key="history_insight_download",
+                width="stretch",
+            )
+
+        else:
+            st.info("No AI interpretation was saved.")
+
+        render_business_verification(
+            result,
+            scope="history",
+        )
+
+        # 8. Export stored data.
+        st.download_button(
+            "Download Results as CSV",
+            data=frame.to_csv(index=False).encode("utf-8"),
+            file_name="saved_analysis.csv",
+            mime="text/csv",
+            key="history_csv_download",
+            width="stretch",
+        )
+
+        if st.button(
+            "Close saved analysis",
+            width="stretch",
+        ):
+
+            st.session_state.history_selected_id = None
+            st.session_state.history_result = None
+
+            st.rerun()
+
 
 
 def run_application() -> None:
+
     if not st.session_state.token:
         render_authentication()
         return
 
     if not st.session_state.user:
         identity = me_api(st.session_state.token)
+
         if api_error(identity):
             return
+
         st.session_state.user = identity
 
-    dataset_response = datasets_api(st.session_state.token)
-    if api_error(dataset_response, show=False):
-        if dataset_response.get("status_code") != 401:
-            st.warning("Your dataset catalog could not be loaded. Demo analytics and account controls may still be available.")
-        datasets: list[dict[str, Any]] = []
-    else:
-        datasets = dataset_response.get("datasets", [])
+    # Built-in ecommerce database only.
+    # Custom dataset endpoints are temporarily disabled.
+    datasets: list[dict[str, Any]] = []
 
-    valid_dataset_ids = [item.get("id") for item in datasets]
-    if st.session_state.selected_dataset_id not in valid_dataset_ids:
-        st.session_state.selected_dataset_id = valid_dataset_ids[0] if valid_dataset_ids else None
+    st.session_state.analysis_mode = "Ecommerce Demo"
+    st.session_state.selected_dataset_id = None
+
+    # Prevent navigation to disabled pages.
+    if st.session_state.page not in NAVIGATION:
+        st.session_state.page = "Home"
 
     render_sidebar(st.session_state.user, datasets)
+
     page = st.session_state.page
+
     if page == "Home":
         render_home(datasets)
+
     elif page == "Demo Dashboard":
         render_demo_dashboard()
-    elif page == "My Datasets":
-        render_datasets(datasets)
-    elif page == "Upload Dataset":
-        render_upload_dataset()
+
     elif page == "Query Studio":
         render_query_studio(datasets)
+
     elif page == "Results":
         render_results(datasets)
-    elif page == "Query History":
-        render_history(datasets)
-    elif page == "Reports":
-        render_reports(datasets)
+
     elif page == "Profile & Security":
         render_profile()
+
+    elif page == "Analysis History":
+        render_analysis_history()
+
+    elif page == "Verified Knowledge":
+        render_verified_knowledge()
+
+
     else:
         render_project_info()
 

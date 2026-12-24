@@ -18,7 +18,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, Field
-from psycopg2 import sql as pg_sql
 from sqlalchemy import delete, func, select, text
 from sqlalchemy.orm import Session
 
@@ -26,14 +25,16 @@ from agent1.agent_controller import is_unsafe_user_intent, process_question, run
 from agent1.chart_generator import generate_chart
 from agent1.export_report import export_session
 from agent1.insights import generate_insights
-from agent1.tools import DB_CONFIG, execute_sql
+from agent1.tools import execute_sql
 from api.auth import router as auth_router
+from api.approvals import router as approval_router
+from api.feedback import router as feedback_router
 from api.dependencies import get_current_user, get_db
 from database.user_models import Dataset, QueryHistory, User, create_tables
 from practice.sql_generator import SQLGenerator
 from practice.sql_validator import validate_sql
 
-import psycopg2
+
 
 
 def _positive_env_int(name: str, default: int) -> int:
@@ -58,22 +59,48 @@ EXPORT_DIR = (BASE_DIR / "exports").resolve()
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    create_tables()
     yield
 
 
 app = FastAPI(
-    title="Agentic SQL Data Analyst API",
-    description="Authenticated, read-only natural-language analytics for demo and user datasets.",
+    title="BizIntel AI API",
+    description="Human-governed business intelligence and read-only SQL analytics.",
     version="3.0.0",
     lifespan=lifespan,
 )
+
+@app.middleware("http")
+async def restrict_unmigrated_endpoints(request: Request, call_next):
+
+    path = request.url.path.rstrip("/")
+
+    if (
+        path == "/datasets"
+        or path.startswith("/datasets/")
+        or path == "/query"
+        or path == "/query/demo"
+    ):
+        return JSONResponse(
+            status_code=503,
+            content={
+                "detail": (
+                    "Endpoint temporarily disabled "
+                    "during MySQL and approval migration."
+                )
+            },
+        )
+
+    return await call_next(request)
+
+
 cors_origins = [item.strip() for item in os.getenv("CORS_ORIGINS", "http://localhost:8501,http://127.0.0.1:8501").split(",") if item.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=cors_origins, allow_credentials=True,
-                   allow_methods=["GET", "POST", "PUT", "DELETE"], allow_headers=["Authorization", "Content-Type", "X-Request-ID"])
+                   allow_methods=["GET", "POST", "PUT","PATCH","DELETE"], allow_headers=["Authorization", "Content-Type", "X-Request-ID"])
 trusted_hosts = [item.strip() for item in os.getenv("TRUSTED_HOSTS", "localhost,127.0.0.1,testserver").split(",") if item.strip()]
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=trusted_hosts)
 app.include_router(auth_router)
+app.include_router(approval_router)
+app.include_router(feedback_router)
 
 
 @app.middleware("http")
@@ -266,7 +293,7 @@ def dynamic_quality(sql: str, table_name: str, columns: list[str]) -> dict:
     checks = [
         {"name": "Read-only SQL safety", "passed": valid, "message": validation_message},
         {"name": "Selected-table isolation", "passed": valid, "message": "Only the selected dataset table is allowed." if valid else validation_message},
-        {"name": "Query execution", "passed": True, "message": "PostgreSQL executed the statement successfully."},
+        {"name": "Query execution", "passed": True, "message": "MySQL executed the statement successfully."},
         {"name": "Result schema", "passed": bool(columns), "message": f"Returned {len(columns)} result columns." if columns else "No result columns were returned."},
     ]
     score = round(sum(check["passed"] for check in checks) / len(checks) * 100, 2)
@@ -301,236 +328,85 @@ def health():
 @app.post("/datasets/upload", status_code=201)
 async def upload_dataset(dataset_name: str = Form(""), sheet_name: str = Form(""), file: UploadFile = File(...),
                          current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    filename = Path((file.filename or "upload").replace("\\", "/")).name
-    extension = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
-    if extension not in {"csv", "xlsx"}:
-        raise HTTPException(status_code=415, detail="Only CSV and XLSX files are supported")
-    raw = await file.read(MAX_UPLOAD_BYTES + 1)
-    if len(raw) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=413, detail=f"Upload exceeds the {MAX_UPLOAD_BYTES // (1024 * 1024)} MB limit")
-    if not raw:
-        raise HTTPException(status_code=400, detail="Uploaded file is empty")
-    try:
-        frame = pd.read_csv(io.BytesIO(raw)) if extension == "csv" else pd.read_excel(
-            io.BytesIO(raw), sheet_name=sheet_name.strip() or 0
-        )
-    except Exception as exc:
-        raise HTTPException(status_code=400, detail="The uploaded file could not be parsed") from exc
-    if frame.empty or not len(frame.columns):
-        raise HTTPException(status_code=400, detail="Uploaded file contains no data")
-    if len(frame) > MAX_UPLOAD_ROWS:
-        raise HTTPException(status_code=413, detail=f"Dataset exceeds the {MAX_UPLOAD_ROWS:,} row limit")
-    frame.columns = clean_columns(frame.columns)
-    frame = infer_dataframe_types(frame)
-    table_name = f"dataset_{current_user.id}_{uuid.uuid4().hex[:10]}"
-    profile = build_profile(frame)
-    metadata = Dataset(user_id=current_user.id, dataset_name=(dataset_name.strip() or filename.rsplit(".", 1)[0])[:200],
-                       original_filename=filename[:255], table_name=table_name,
-                       columns_json=column_metadata(frame), row_count=len(frame))
-    optional_values = {"file_type": extension, "column_count": len(frame.columns), "profile_json": profile}
-    for key, value in optional_values.items():
-        if hasattr(metadata, key):
-            setattr(metadata, key, value)
-    try:
-        frame.to_sql(table_name, con=db.get_bind(), index=False, if_exists="fail", method="multi", chunksize=1000)
-        db.add(metadata)
-        db.commit()
-        db.refresh(metadata)
-    except Exception as exc:
-        db.rollback()
-        with db.get_bind().begin() as connection:
-            connection.exec_driver_sql(f'DROP TABLE IF EXISTS "{table_name}"')
-        raise HTTPException(status_code=500, detail="Dataset import failed") from exc
-    return dataset_dict(metadata)
+    raise HTTPException(
+        status_code=503,
+        detail="Legacy endpoint disabled. Use the human-approved analytics workflow."
+    )
 
 
 @app.get("/datasets")
 def list_datasets(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    items = db.scalars(select(Dataset).where(Dataset.user_id == current_user.id).order_by(Dataset.created_at.desc())).all()
-    return {"datasets": [dataset_dict(item) for item in items]}
+    raise HTTPException(
+        status_code=503,
+        detail="Legacy endpoint disabled. Use the human-approved analytics workflow."
+    )
 
 
 @app.get("/datasets/{dataset_id}")
 def get_dataset(dataset_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return dataset_dict(owned_dataset(db, dataset_id, current_user.id))
+    raise HTTPException(
+        status_code=503,
+        detail="Legacy endpoint disabled. Use the human-approved analytics workflow."
+    )
 
 
 @app.put("/datasets/{dataset_id}")
 def rename_dataset(dataset_id: int, payload: RenameDatasetRequest,
                    current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    item = owned_dataset(db, dataset_id, current_user.id)
-    item.dataset_name = payload.dataset_name.strip()
-    if hasattr(item, "updated_at"):
-        item.updated_at = datetime.now(timezone.utc)
-    db.commit()
-    db.refresh(item)
-    return dataset_dict(item)
+    raise HTTPException(
+        status_code=503,
+        detail="Legacy endpoint disabled. Use the human-approved analytics workflow."
+    )
 
 
 def _dataset_rows(item: Dataset, limit: int = PREVIEW_ROW_LIMIT):
-    conn = psycopg2.connect(**DB_CONFIG)
-    try:
-        with conn.cursor() as cursor:
-            cursor.execute(
-                pg_sql.SQL("SELECT * FROM {} LIMIT %s").format(pg_sql.Identifier(item.table_name)),
-                (min(max(limit, 1), PREVIEW_ROW_LIMIT),),
-            )
-            columns = [description[0] for description in cursor.description]
-            return columns, cursor.fetchall()
-    finally:
-        conn.close()
+    raise HTTPException(
+        status_code=503,
+        detail="Legacy endpoint disabled. Use the human-approved analytics workflow."
+    )
 
 
 @app.get("/datasets/{dataset_id}/preview")
 def preview_dataset(dataset_id: int, limit: int = 25, current_user: User = Depends(get_current_user),
                     db: Session = Depends(get_db)):
-    item = owned_dataset(db, dataset_id, current_user.id)
-    columns, rows = _dataset_rows(item, limit)
-    return json_safe({"dataset_id": item.id, "columns": columns, "rows": rows, "row_count": item.row_count})
+    raise HTTPException(
+        status_code=503,
+        detail="Legacy endpoint disabled. Use the human-approved analytics workflow."
+    )
 
 
 @app.get("/datasets/{dataset_id}/download")
 def download_dataset(dataset_id: int, current_user: User = Depends(get_current_user),
                      db: Session = Depends(get_db)):
-    item = owned_dataset(db, dataset_id, current_user.id)
-    conn = psycopg2.connect(**DB_CONFIG)
-    buffer = io.StringIO()
-    try:
-        with conn.cursor() as cursor:
-            statement = pg_sql.SQL("COPY {} TO STDOUT WITH CSV HEADER").format(pg_sql.Identifier(item.table_name))
-            cursor.copy_expert(statement.as_string(conn), buffer)
-    finally:
-        conn.close()
-    safe_name = re.sub(r"[^a-zA-Z0-9_-]+", "_", item.dataset_name).strip("_") or "dataset"
-    return StreamingResponse(iter([buffer.getvalue()]), media_type="text/csv",
-                             headers={"Content-Disposition": f'attachment; filename="{safe_name}.csv"'})
+    raise HTTPException(
+        status_code=503,
+        detail="Legacy endpoint disabled. Use the human-approved analytics workflow."
+    )
 
 
 @app.delete("/datasets/{dataset_id}")
 def delete_dataset(dataset_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    item = owned_dataset(db, dataset_id, current_user.id)
-    try:
-        assert_internal_table_name(item.table_name)
-        db.execute(text(f'DROP TABLE "{item.table_name}"'))
-        db.delete(item)
-        db.commit()
-    except Exception:
-        db.rollback()
-        raise
-    return {"success": True}
+    raise HTTPException(
+        status_code=503,
+        detail="Legacy endpoint disabled. Use the human-approved analytics workflow."
+    )
 
 
 @app.post("/query")
 def query_dataset(payload: QueryRequest, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    started = time.perf_counter()
-    item = owned_dataset(db, payload.dataset_id, current_user.id)
-    question = " ".join(payload.question.split())
-    if is_unsafe_user_intent(question):
-        raise HTTPException(status_code=400, detail="Only read-only analytics questions are allowed")
-    correction_attempted = False
-    correction_attempts = 0
-    try:
-        generator = SQLGenerator()
-        generated = generator.generate_sql_for_dataset(question, item.table_name, item.columns_json)
-    except Exception as exc:
-        logger.warning("Dataset SQL generation failed: %s", type(exc).__name__)
-        raise HTTPException(status_code=502, detail="The AI service could not generate SQL. Check the model configuration and try again.") from exc
-    valid, message = validate_sql(generated, allowed_tables=[item.table_name])
-    if not valid:
-        if hasattr(generator, "fix_sql_for_dataset"):
-            correction_attempted = True
-            correction_attempts = 1
-            try:
-                generated = generator.fix_sql_for_dataset(question, generated, message, item.table_name, item.columns_json)
-                valid, message = validate_sql(generated, allowed_tables=[item.table_name])
-            except Exception:
-                valid = False
-        if not valid:
-            raise HTTPException(status_code=400, detail=f"Generated SQL did not pass the read-only security policy: {message}")
-    try:
-        columns, rows = execute_sql(generated, allowed_tables=[item.table_name])
-    except Exception as exc:
-        if hasattr(generator, "fix_sql_for_dataset") and correction_attempts == 0:
-            correction_attempted = True
-            correction_attempts = 1
-            try:
-                corrected = generator.fix_sql_for_dataset(question, generated, "PostgreSQL could not execute the query", item.table_name, item.columns_json)
-                valid, message = validate_sql(corrected, allowed_tables=[item.table_name])
-                if not valid:
-                    raise ValueError(message)
-                columns, rows = execute_sql(corrected, allowed_tables=[item.table_name])
-                generated = corrected
-            except Exception as correction_error:
-                logger.warning("Dataset SQL correction failed: %s", type(correction_error).__name__)
-                raise HTTPException(status_code=422, detail="The generated query could not be executed safely. Try a simpler question using the displayed column names.") from exc
-        else:
-            raise HTTPException(status_code=422, detail="The generated query could not be executed safely. Try a simpler question using the displayed column names.") from exc
-    try:
-        insight = generate_insights(question, columns, rows)
-    except Exception:
-        insight = deterministic_insight(columns, rows)
-    try:
-        chart_path = generate_chart(question, columns, rows)
-    except Exception:
-        chart_path = None
-    quality = dynamic_quality(generated, item.table_name, columns)
-    try:
-        report_path = export_session(question, generated, columns, rows, insight, chart_path,
-                                     dataset_name=item.dataset_name, quality_eval=quality, rag_used=True)
-    except Exception:
-        report_path = None
-    elapsed_ms = int(round((time.perf_counter() - started) * 1000))
-    history_item = QueryHistory(user_id=current_user.id, dataset_id=item.id, question=question,
-                                generated_sql=generated, insight=insight)
-    set_if_mapped(history_item, {
-        "result_columns_json": json_safe(columns), "result_json": json_safe(rows[:500]),
-        "row_count": len(rows), "quality_json": json_safe(quality), "quality_score": quality.get("score"),
-        "rag_used": True, "correction_used": correction_attempted, "execution_ms": elapsed_ms,
-        "status": "success", "report_path": report_path,
-    })
-    if hasattr(item, "last_queried_at"):
-        item.last_queried_at = datetime.now(timezone.utc)
-    db.add(history_item)
-    db.commit()
-    db.refresh(history_item)
-    return json_safe({"question": question, "dataset_id": item.id, "dataset_name": item.dataset_name,
-                      "sql": generated, "columns": columns, "result": rows, "row_count": len(rows),
-                      "insight": insight, "quality_eval": quality, "rag_used": True,
-                      "rag_context_type": "Dataset metadata and schema", "rag_sources": ["dataset metadata"],
-                      "correction_attempted": correction_attempted, "correction_attempts": correction_attempts,
-                      "execution_ms": elapsed_ms, "generated_at": datetime.now(timezone.utc),
-                      "history_id": history_item.id, "report_available": bool(report_path)})
+    raise HTTPException(
+        status_code=503,
+        detail="Legacy endpoint disabled. Use the human-approved analytics workflow."
+    )
 
 
 @app.post("/query/demo")
 def query_demo(payload: DemoQueryRequest, current_user: User = Depends(get_current_user),
                db: Session = Depends(get_db)):
-    """Backward-compatible ecommerce demo workflow."""
-    response = process_question(payload.question, conversation_history_override="", persist_memory=False)
-    if response.get("error"):
-        raise HTTPException(status_code=422, detail=response["error"])
-    response.pop("history", None)
-    chart_path = response.pop("chart_path", None)
-    report_path = response.pop("report_path", None)
-    history_item = QueryHistory(user_id=current_user.id, dataset_id=None, question=response.get("question", payload.question),
-                                generated_sql=response.get("sql", ""), insight=response.get("insight", ""))
-    set_if_mapped(history_item, {
-        "result_columns_json": json_safe(response.get("columns", [])),
-        "result_json": json_safe(response.get("result", [])[:500]),
-        "row_count": len(response.get("result", [])), "quality_json": json_safe(response.get("quality_eval")),
-        "quality_score": (response.get("quality_eval") or {}).get("score"),
-        "rag_used": bool(response.get("rag_used")), "correction_used": False,
-        "status": "success", "report_path": report_path,
-    })
-    db.add(history_item)
-    db.commit()
-    db.refresh(history_item)
-    response["chart_available"] = bool(chart_path)
-    response["report_available"] = bool(report_path)
-    response["history_id"] = history_item.id
-    response["dataset_name"] = "Ecommerce Demo"
-    response["generated_at"] = datetime.now(timezone.utc)
-    return json_safe(response)
+    raise HTTPException(
+        status_code=503,
+        detail="Legacy endpoint disabled. Use the human-approved analytics workflow."
+    )
 
 
 def history_dict(item: QueryHistory) -> dict:
@@ -648,12 +524,10 @@ def revenue_by_country(_: User = Depends(get_current_user)):
 
 @app.get("/dashboard/monthly-revenue")
 def monthly_revenue(_: User = Depends(get_current_user)):
-    # The bundled CSV loader creates ``orders.order_date`` as TEXT. Cast it
-    # explicitly so this endpoint works for both existing demo databases and
-    # installations that use a native DATE column.
     return {"data": _records(
-        "SELECT DATE_TRUNC('month', CAST(o.order_date AS date))::date AS month, "
+        "SELECT DATE_FORMAT(o.order_date, '%Y-%m-01') AS month, "
         "SUM(oi.quantity * oi.price) AS revenue "
-        "FROM orders o JOIN order_items oi ON o.order_id=oi.order_id "
+        "FROM orders o "
+        "JOIN order_items oi ON o.order_id = oi.order_id "
         "GROUP BY month ORDER BY month;"
     )}

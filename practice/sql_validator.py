@@ -79,6 +79,11 @@ SYSTEM_SCHEMAS = frozenset(
         "pg_temp",
         "pg_toast",
         "pg_toast_temp",
+
+        # MySQL system schemas
+        "mysql",
+        "performance_schema",
+        "sys",
     }
 )
 UNSAFE_FUNCTION_SCHEMAS = frozenset(
@@ -93,6 +98,14 @@ UNSAFE_FUNCTION_SCHEMAS = frozenset(
 UNSAFE_FUNCTION_NAMES = frozenset(
     {
         "cursor_to_xml",
+        "sleep",
+        "benchmark",
+        "load_file",
+        "get_lock",
+        "release_lock",
+        "release_all_locks",
+        "is_free_lock",
+        "is_used_lock",
         "current_setting",
         "currval",
         "database_to_xml",
@@ -213,6 +226,9 @@ def _tokenize(sql: str) -> tuple[list[_Token], list[int]]:
 
         if ord(char) < 32:
             raise _SQLValidationError("SQL contains an unsupported control character.")
+
+        if char == "@":
+            raise _SQLValidationError("MySQL user and system variables are not allowed.")
 
         if sql.startswith("--", index) or sql.startswith("/*", index) or sql.startswith("*/", index):
             raise _SQLValidationError("SQL comments are not allowed.")

@@ -105,7 +105,7 @@ def _fallback_prompt(
         schema = "\n".join(_dataset_schema_lines(dataset_columns))
         allowed_text = ", ".join(allowed_tables or [dataset_table])
         return f"""
-You are an expert PostgreSQL correction assistant for one uploaded dataset.
+You are an expert MySQL correction assistant for one uploaded dataset.
 
 User question:
 {question}
@@ -153,7 +153,7 @@ Database schema:
 
 Rules:
 - Return only corrected SQL.
-- Use PostgreSQL syntax.
+- Use MySQL syntax.
 - Use only SELECT or WITH SELECT queries.
 - Do not explain anything and do not include SQL comments.
 - Do not use INSERT, UPDATE, DELETE, DROP, ALTER, TRUNCATE, CREATE,

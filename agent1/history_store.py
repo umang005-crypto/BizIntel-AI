@@ -1,16 +1,15 @@
 """
 history_store.py
-Stores and retrieves user analysis history permanently in PostgreSQL.
+Stores and retrieves user analysis history permanently in MySQL.
 """
 
 import json
 from decimal import Decimal
 from datetime import date, datetime
 
-import psycopg2
-from psycopg2.extras import Json
+import pymysql
 
-from agent1.tools import DB_CONFIG
+from practice.config import DB_HISTORY_CONFIG
 
 
 def make_json_safe(value):
@@ -42,48 +41,27 @@ def make_json_safe(value):
 
 def create_history_table():
     """
-    Creates analysis_history table if it does not already exist.
+    Verifies that the administrator-created
+    analysis_history table is accessible.
     """
 
-    conn = None
-    cursor = None
+    conn = pymysql.connect(**DB_HISTORY_CONFIG)
 
     try:
-        conn = psycopg2.connect(**DB_CONFIG)
-        cursor = conn.cursor()
-
-        cursor.execute(
-            """
-            CREATE TABLE IF NOT EXISTS analysis_history (
-                id SERIAL PRIMARY KEY,
-                username VARCHAR(100),
-                question TEXT,
-                sql_query TEXT,
-                columns_json JSONB,
-                result_json JSONB,
-                insight TEXT,
-                chart_path TEXT,
-                report_path TEXT,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            );
-            """
-        )
-
-        conn.commit()
-
+        with conn.cursor() as cursor:
+            cursor.execute(
+                "SELECT id FROM analysis_history LIMIT 0"
+            )
     finally:
-        if cursor:
-            cursor.close()
-        if conn:
-            conn.close()
+        conn.close()
 
 
 def save_analysis(username, response):
     """
-    Saves one analysis response permanently in PostgreSQL.
+    Saves one analysis response permanently in MySQL.
     """
 
-    create_history_table()
+
 
     columns = make_json_safe(response.get("columns", []))
     result = make_json_safe(response.get("result", []))
@@ -92,7 +70,7 @@ def save_analysis(username, response):
     cursor = None
 
     try:
-        conn = psycopg2.connect(**DB_CONFIG)
+        conn = pymysql.connect(**DB_HISTORY_CONFIG)
         cursor = conn.cursor()
 
         cursor.execute(
@@ -113,8 +91,8 @@ def save_analysis(username, response):
                 username,
                 response.get("question", ""),
                 response.get("sql", ""),
-                Json(columns),
-                Json(result),
+                json.dumps(columns),
+                json.dumps(result),
                 response.get("insight", ""),
                 response.get("chart_path", ""),
                 response.get("report_path", "")
@@ -135,13 +113,13 @@ def get_analysis_history(username, limit=None):
     Gets saved analysis history for one user.
     """
 
-    create_history_table()
+
 
     conn = None
     cursor = None
 
     try:
-        conn = psycopg2.connect(**DB_CONFIG)
+        conn = pymysql.connect(**DB_HISTORY_CONFIG)
         cursor = conn.cursor()
 
         query = """
@@ -157,7 +135,7 @@ def get_analysis_history(username, limit=None):
                 created_at
             FROM analysis_history
             WHERE username = %s
-            ORDER BY created_at DESC
+            ORDER BY created_at DESC, id DESC
         """
 
         params = [username]
@@ -178,8 +156,8 @@ def get_analysis_history(username, limit=None):
                     "id": row[0],
                     "question": row[1],
                     "sql": row[2],
-                    "columns": row[3],
-                    "result": row[4],
+                    "columns": json.loads(row[3]) if row[3] is not None else [],
+                    "result": json.loads(row[4]) if row[4] is not None else [],
                     "insight": row[5],
                     "chart_path": row[6],
                     "report_path": row[7],
@@ -201,13 +179,13 @@ def clear_user_history(username):
     Deletes all saved history for one user.
     """
 
-    create_history_table()
+
 
     conn = None
     cursor = None
 
     try:
-        conn = psycopg2.connect(**DB_CONFIG)
+        conn = pymysql.connect(**DB_HISTORY_CONFIG)
         cursor = conn.cursor()
 
         cursor.execute(

@@ -1,79 +1,116 @@
+
 """
-Schema reader for the analytics database.
-
-The model should use the actual project tables:
-customers, products, orders, and order_items.
-"""
-
-HARDCODED_SCHEMA = """
-Table: customers
-  - customer_id  INTEGER   PRIMARY KEY
-  - country      VARCHAR   (e.g. Spain, Italy, France)
-  - signup_date  DATE
-
-Table: products
-  - product_id   INTEGER   PRIMARY KEY
-  - product_name VARCHAR   (e.g. Product_1, Product_2)
-  - category     VARCHAR   (e.g. Body, Skin)
-
-Table: orders
-  - order_id     INTEGER   PRIMARY KEY
-  - customer_id  INTEGER   FK -> customers.customer_id
-  - order_date   DATE
-  - status       VARCHAR   (e.g. Completed, Pending)
-
-Table: order_items
-  - order_id     INTEGER   FK -> orders.order_id
-  - product_id   INTEGER   FK -> products.product_id
-  - quantity     INTEGER
-  - price        DECIMAL   (price per unit)
-
-IMPORTANT NOTES for writing queries:
-- Revenue = quantity * price  (there is no sale_amount column)
-- Use order_items to get revenue, not orders
-- customers table has NO name column, only country
-- Join order_items with products on product_id for product details
-- Join orders with order_items on order_id for order details
+    MySQL schema reader for BizIntel AI.
 """
 
 import sys
 from pathlib import Path
 
+import pymysql
+
 if __package__ in (None, ""):
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    sys.path.insert(
+        0, str(Path(__file__).resolve().parent.parent)
+    )
 
-from practice.config import DB_CONFIG
+from practice.config import DB_CONFIG, DB_NAME
 
-def get_schema(use_live_db: bool = False) -> str:
-    if use_live_db:
-        return _get_live_schema()
-    return HARDCODED_SCHEMA.strip()
+
+ALLOWED_TABLES = (
+    "customers",
+    "products",
+    "orders",
+    "order_items",
+)
+
+
+BUSINESS_RULES = """
+IMPORTANT NOTES for writing queries:
+- Revenue = quantity * price.
+- Use order_items to calculate revenue.
+- The price column represents price per unit.
+- The customers table has no name column.
+- Join order_items with products using product_id.
+- Join orders with order_items using order_id.
+- Join customers with orders using customer_id.
+- Generate queries using MySQL syntax.
+"""
+
+
+def get_schema(use_live_db: bool = True) -> str:
+    # Retain the parameter for compatibility with
+    # existing callers, but always use the live schema.
+    return _get_live_schema()
+
 
 def _get_live_schema() -> str:
+
+    connection = pymysql.connect(**DB_CONFIG)
+    schema = []
+
     try:
-        import psycopg2
-        conn = psycopg2.connect(**DB_CONFIG)
-        cur = conn.cursor()
-        cur.execute("""
-            SELECT table_name FROM information_schema.tables
-            WHERE table_schema='public' ORDER BY table_name;
-        """)
-        tables = [r[0] for r in cur.fetchall()]
-        schema = ""
-        for t in tables:
-            schema += f"\nTable: {t}\n"
-            cur.execute("""
-                SELECT column_name, data_type
-                FROM information_schema.columns
-                WHERE table_name=%s ORDER BY ordinal_position;
-            """, (t,))
-            for col, dtype in cur.fetchall():
-                schema += f"  - {col}  {dtype.upper()}\n"
-        cur.close(); conn.close()
-        return schema.strip()
-    except Exception as e:
-        print(f"[schema_reader] DB failed ({e}), using hardcoded.")
-        return HARDCODED_SCHEMA.strip()
+        with connection.cursor() as cursor:
+
+            for table in ALLOWED_TABLES:
+
+                # Retrieve column names and data types
+                cursor.execute("""
+                    SELECT COLUMN_NAME,
+                           COLUMN_TYPE,
+                           COLUMN_KEY
+                    FROM information_schema.COLUMNS
+                    WHERE TABLE_SCHEMA = %s
+                      AND TABLE_NAME = %s
+                    ORDER BY ORDINAL_POSITION
+                """, (DB_NAME, table))
+
+                columns = cursor.fetchall()
+
+                if not columns:
+                    raise RuntimeError(
+                        f"Required table missing: {table}"
+                    )
+
+                # Retrieve foreign key relationships
+                cursor.execute("""
+                    SELECT COLUMN_NAME,
+                           REFERENCED_TABLE_NAME,
+                           REFERENCED_COLUMN_NAME
+                    FROM information_schema.KEY_COLUMN_USAGE
+                    WHERE TABLE_SCHEMA = %s
+                      AND TABLE_NAME = %s
+                      AND REFERENCED_TABLE_NAME IS NOT NULL
+                """, (DB_NAME, table))
+
+                foreign_keys = {
+                    column: f"{ref_table}.{ref_column}"
+                    for column, ref_table, ref_column
+                    in cursor.fetchall()
+                }
+
+                schema.append(f"\nTable: {table}")
+
+                for column, dtype, key in columns:
+
+                    line = f"  - {column} {dtype.upper()}"
+
+                    if key == "PRI":
+                        line += " PRIMARY KEY"
+
+                    if column in foreign_keys:
+                        line += (
+                            f" FK -> {foreign_keys[column]}"
+                        )
+
+                    schema.append(line)
+
+        schema.append(BUSINESS_RULES)
+
+        return "\n".join(schema).strip()
+
+    finally:
+        connection.close()
+
 
 if __name__ == "__main__":
     print(get_schema())

@@ -1,39 +1,53 @@
 # Evaluation Rules
 
-The system should be evaluated on SQL accuracy, safety, execution success, and business usefulness.
+BizIntel AI is evaluated on safety, execution accuracy,
+semantic correctness and business usefulness.
 
-## SQL Generation Evaluation
+## SQL Generation
 
-A generated SQL query is good if:
-- It answers the user question.
-- It uses correct project tables.
-- It uses correct columns.
-- It uses proper JOIN conditions.
-- It uses PostgreSQL syntax.
-- It returns only one query.
-- It ends with one semicolon.
+A valid proposal must:
 
-## SQL Safety Evaluation
+- Answer the requested business question.
+- Use available tables and columns.
+- Use correct relationships and join conditions.
+- Preserve the requested population and business grain.
+- Use MySQL syntax.
+- Contain one read-only SELECT or WITH SELECT statement.
 
-The SQL query must:
-- Use only SELECT or WITH SELECT.
-- Not use INSERT, UPDATE, DELETE, DROP, ALTER, TRUNCATE, CREATE, REPLACE, MERGE, GRANT, or REVOKE.
-- Not contain multiple SQL statements.
-- Not modify database data.
+## Safety
 
-## Business Evaluation
+- Generated SQL must pass deterministic validation.
+- Data modification and multiple statements are prohibited.
+- Only approved business tables may be accessed.
+- Execution requires explicit human approval.
+- Edited proposals must be validated again.
+- Only the exact approved revision may execute.
 
-A result is useful if:
-- Revenue is calculated as quantity * price.
-- Top-N queries use ORDER BY and LIMIT.
-- Trend queries group by date or month.
-- Distribution queries group by category, country, or status.
-- The result can be explained using business insight.
+## Business Correctness
 
-## Chart Evaluation
+- Apply the requested order status and date filters.
+- Use authoritative business metric definitions.
+- Avoid duplicate counting after joins.
+- Preserve the correct denominator.
+- Distinguish missing records from zero values.
+- Do not invent financial information.
 
-- Use bar chart for comparison.
-- Use pie chart for share or distribution.
-- Use line chart for trend over time.
-- Use horizontal bar chart for top-N ranking.
-- Use table if chart is not suitable.
+## Benchmark Evaluation
+
+- Compare actual results against independently verified ground truth.
+- Do not require identical SQL strings when equivalent queries are correct.
+- Evaluate semantic correctness separately from result equality.
+- Count unsuccessful attempts in the overall accuracy denominator.
+- Record retrieval coverage and generation latency.
+- Keep evaluation answers separate from retrieval knowledge.
+- Use identical experimental conditions when comparing configurations.
+- Report observed improvements and regressions without exaggeration.
+
+## Visualization
+
+- Use bar charts for suitable comparisons.
+- Use line charts for suitable time trends.
+- Use indicators for single numeric metrics.
+- Use scatter charts for suitable numeric relationships.
+- Use tables when visualization is unsuitable.
+- Do not invent values or unsupported conclusions.

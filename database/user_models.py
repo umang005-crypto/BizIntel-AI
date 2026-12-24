@@ -21,6 +21,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
 from practice.config import DB_CONFIG
+from practice.config import DB_APP_CONFIG
 
 
 def utc_now() -> datetime:
@@ -28,16 +29,14 @@ def utc_now() -> datetime:
 
 
 def _database_url():
-    configured = os.getenv("DATABASE_URL")
-    if configured:
-        return configured
     return URL.create(
-        "postgresql+psycopg2",
-        username=DB_CONFIG["user"],
-        password=DB_CONFIG["password"],
-        host=DB_CONFIG["host"],
-        port=int(DB_CONFIG["port"]),
-        database=DB_CONFIG["dbname"],
+        "mysql+pymysql",
+        username=DB_APP_CONFIG["user"],
+        password=DB_APP_CONFIG["password"],
+        host=DB_APP_CONFIG["host"],
+        port=int(DB_APP_CONFIG["port"]),
+        database=DB_APP_CONFIG["database"],
+        query={"charset": "utf8mb4"},
     )
 
 
@@ -124,7 +123,7 @@ class QueryHistory(Base):
     )
     question: Mapped[str] = mapped_column(Text)
     generated_sql: Mapped[str] = mapped_column(Text)
-    insight: Mapped[str] = mapped_column(Text, default="", server_default="")
+    insight: Mapped[str] = mapped_column(Text, default="")
     result_columns_json: Mapped[list | None] = mapped_column(JSON, nullable=True)
     # The API is responsible for bounding this snapshot before persistence.
     result_json: Mapped[list | None] = mapped_column(JSON, nullable=True)
