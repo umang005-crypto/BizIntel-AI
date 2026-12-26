@@ -13,7 +13,7 @@ if __package__ in (None, ""):
         0, str(Path(__file__).resolve().parent.parent)
     )
 
-from practice.config import DB_CONFIG, DB_NAME
+from practice.config import DB_READ_CONFIG, DB_NAME
 
 
 ALLOWED_TABLES = (
@@ -45,7 +45,7 @@ def get_schema(use_live_db: bool = True) -> str:
 
 def _get_live_schema() -> str:
 
-    connection = pymysql.connect(**DB_CONFIG)
+    connection = pymysql.connect(**DB_READ_CONFIG)
     schema = []
 
     try:

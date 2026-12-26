@@ -4,7 +4,64 @@ from decimal import Decimal
 
 import pymysql
 
-from practice.config import DB_APP_CONFIG
+from practice.config import DB_APP_CONFIG, DB_PROVIDER
+
+
+
+def _result_read_query(query):
+    if DB_PROVIDER == "tidb":
+        query = query.replace(
+            "r.ai_insight", "i.ai_insight"
+        ).replace(
+            "r.ai_generated_at", "i.ai_generated_at"
+        ).replace(
+            "FROM analysis_results r",
+            """FROM analysis_results r
+                LEFT JOIN analysis_insights i
+                    ON r.approval_id = i.approval_id"""
+        )
+    return query
+
+
+def _save_tidb_insight(approval_id, username, insight):
+    connection = pymysql.connect(**DB_APP_CONFIG)
+
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO analysis_insights (
+                    approval_id, ai_insight
+                )
+                SELECT r.approval_id, %s
+                FROM analysis_results r
+                JOIN sql_approvals a
+                    ON r.approval_id = a.approval_id
+                WHERE r.approval_id = %s
+                  AND a.username = %s
+                  AND a.status = 'executed'
+                  AND a.revision = r.revision
+                """,
+                (insight, approval_id, username),
+            )
+
+        connection.commit()
+
+    except pymysql.err.IntegrityError as exc:
+        connection.rollback()
+
+        # Concurrent requests: first saved insight wins.
+        if exc.args[0] != 1062:
+            raise
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+    return get_execution_result(approval_id, username)
 
 
 def json_serializer(value):
@@ -131,7 +188,7 @@ def get_execution_result(approval_id, username):
         with connection.cursor() as cursor:
 
             cursor.execute(
-                """
+                _result_read_query("""
                 SELECT
                     r.approval_id,
                     r.revision,
@@ -151,7 +208,7 @@ def get_execution_result(approval_id, username):
                   AND a.username = %s
                   AND a.status = 'executed'
                   AND a.revision = r.revision
-                """,
+                """),
                 (approval_id, username),
             )
 
@@ -192,6 +249,12 @@ def save_ai_insight(
 
     if not isinstance(insight, str) or not insight.strip():
         raise ValueError("AI insight cannot be empty.")
+
+    if DB_PROVIDER == "tidb":
+        return _save_tidb_insight(
+            approval_id, username, insight
+        )
+
 
     connection = pymysql.connect(**DB_APP_CONFIG)
 
@@ -248,7 +311,7 @@ def list_execution_results(
         with connection.cursor() as cursor:
 
             cursor.execute(
-                """
+                _result_read_query("""
                 SELECT
                     a.approval_id,
                     a.question,
@@ -269,7 +332,7 @@ def list_execution_results(
                     r.created_at DESC,
                     r.approval_id DESC
                 LIMIT %s OFFSET %s
-                """,
+                """),
                 (username, limit, offset),
             )
 

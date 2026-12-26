@@ -20,7 +20,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
-from practice.config import DB_CONFIG
+from practice.config import DB_TLS_CONFIG
 from practice.config import DB_APP_CONFIG
 
 
@@ -40,7 +40,12 @@ def _database_url():
     )
 
 
-engine = create_engine(_database_url(), pool_pre_ping=True)
+engine = create_engine(
+    _database_url(),
+    pool_pre_ping=True,
+    pool_recycle=300,
+    connect_args=DB_TLS_CONFIG,
+)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 

@@ -3,11 +3,65 @@ import logging
 
 import pymysql
 
-from practice.config import DB_APP_CONFIG
+from practice.config import DB_APP_CONFIG, DB_PROVIDER
 from practice.sql_validator import validate_sql
 from agent1.approval_store import ALLOWED_TABLES
 
 logger = logging.getLogger(__name__)
+
+
+
+def _feedback_read_query(query):
+    if DB_PROVIDER == "tidb":
+        for column in (
+            "embedding_json",
+            "embedding_model",
+            "status",
+            "revoked_at",
+        ):
+            query = query.replace(
+                f"f.{column}", f"m.{column}"
+            )
+
+        query = query.replace(
+            "FROM verified_feedback f",
+            """FROM verified_feedback f
+                JOIN feedback_metadata m
+                    ON f.feedback_id = m.feedback_id"""
+        )
+
+    return query
+
+
+def _feedback_insert_query(query):
+    if DB_PROVIDER == "tidb":
+        query = query.replace(
+            "analyst_explanation,\n                    status",
+            "analyst_explanation"
+        ).replace(
+            "VALUES (%s, %s, %s, 'verified')",
+            "VALUES (%s, %s, %s)"
+        )
+
+    return query
+
+
+def _feedback_update_query(query):
+    if DB_PROVIDER == "tidb":
+        query = query.replace(
+            "UPDATE verified_feedback",
+            """UPDATE feedback_metadata m
+                JOIN verified_feedback f
+                    ON m.feedback_id = f.feedback_id"""
+        ).replace(
+            "WHERE feedback_id = %s",
+            "WHERE m.feedback_id = %s"
+        ).replace(
+            "AND verified_by = %s",
+            "AND f.verified_by = %s"
+        )
+
+    return query
 
 
 def get_connection():
@@ -75,7 +129,7 @@ def create_verified_feedback(
 
             # Store feedback without generating embeddings.
             cursor.execute(
-                """
+                _feedback_insert_query("""
                 INSERT INTO verified_feedback (
                     approval_id,
                     verified_by,
@@ -83,7 +137,7 @@ def create_verified_feedback(
                     status
                 )
                 VALUES (%s, %s, %s, 'verified')
-                """,
+                """),
                 (
                     approval_id,
                     username,
@@ -92,6 +146,17 @@ def create_verified_feedback(
             )
 
             feedback_id = cursor.lastrowid
+
+            if DB_PROVIDER == "tidb":
+                cursor.execute(
+                    """
+                    INSERT INTO feedback_metadata (
+                        feedback_id, status
+                    )
+                    VALUES (%s, 'verified')
+                    """,
+                    (feedback_id,),
+                )
 
         connection.commit()
 
@@ -139,7 +204,7 @@ def list_verified_feedback(
         with connection.cursor() as cursor:
 
             cursor.execute(
-                """
+                _feedback_read_query("""
                 SELECT
                     f.feedback_id,
                     f.approval_id,
@@ -163,7 +228,7 @@ def list_verified_feedback(
                 ORDER BY f.created_at DESC,
                          f.feedback_id DESC
                 LIMIT %s
-                """,
+                """),
                 (username, username, limit),
             )
 
@@ -193,7 +258,7 @@ def revoke_feedback(
         with connection.cursor() as cursor:
 
             cursor.execute(
-                """
+                _feedback_update_query("""
                 UPDATE verified_feedback
                 SET
                     status = 'revoked',
@@ -201,7 +266,7 @@ def revoke_feedback(
                 WHERE feedback_id = %s
                   AND verified_by = %s
                   AND status = 'verified'
-                """,
+                """),
                 (feedback_id, username),
             )
 
@@ -254,7 +319,7 @@ def save_feedback_embedding(
         with connection.cursor() as cursor:
 
             cursor.execute(
-                """
+                _feedback_update_query("""
                 UPDATE verified_feedback
                 SET
                     embedding_json = %s,
@@ -263,7 +328,7 @@ def save_feedback_embedding(
                   AND verified_by = %s
                   AND status = 'verified'
                   AND embedding_json IS NULL
-                """,
+                """),
                 (
                     json.dumps(
                         embedding,
@@ -307,7 +372,7 @@ def get_verified_feedback(
     try:
         with connection.cursor() as cursor:
             cursor.execute(
-                """
+                _feedback_read_query("""
                 SELECT
                     f.feedback_id,
                     f.approval_id,
@@ -330,7 +395,7 @@ def get_verified_feedback(
                     AND f.status = 'verified'
                     AND a.status = 'executed'
                     AND a.revision = r.revision
-                """,
+                """),
                 (feedback_id, username, username),
             )
 

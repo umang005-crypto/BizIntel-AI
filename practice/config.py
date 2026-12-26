@@ -20,6 +20,22 @@ DB_CONNECT_TIMEOUT = int(os.getenv("DB_CONNECT_TIMEOUT", "5"))
 DB_STATEMENT_TIMEOUT_MS = int(os.getenv("DB_STATEMENT_TIMEOUT_MS", "15000"))
 DEFAULT_ROW_LIMIT = int(os.getenv("DEFAULT_ROW_LIMIT", "500"))
 
+DB_PROVIDER = os.getenv("DB_PROVIDER", "mysql").strip().lower()
+
+if DB_PROVIDER not in ("mysql", "tidb"):
+    raise ValueError("Unsupported DB_PROVIDER")
+
+DB_TLS_CONFIG = {}
+
+if DB_PROVIDER == "tidb":
+    import ssl
+
+    DB_SSL_CA = os.getenv("DB_SSL_CA") or None
+
+    DB_TLS_CONFIG = {
+        "ssl": ssl.create_default_context(cafile=DB_SSL_CA)
+    }
+
 DB_CONFIG = {
     "host": DB_HOST,
     "port": DB_PORT,
@@ -27,6 +43,7 @@ DB_CONFIG = {
     "user": DB_USER,
     "password": DB_PASSWORD,
     "connect_timeout": DB_CONNECT_TIMEOUT,
+    **DB_TLS_CONFIG,
 }
 
 DB_READ_USER = os.getenv(

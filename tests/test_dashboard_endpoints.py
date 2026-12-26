@@ -15,5 +15,5 @@ def test_monthly_revenue_casts_csv_text_dates(monkeypatch):
     response = api_main.monthly_revenue(None)
 
     assert response == {"data": [{"month": "2024-10-01", "revenue": 123.0}]}
-    assert "CAST(o.order_date AS date)" in captured["statement"]
+    assert "DATE_FORMAT(o.order_date, '%Y-%m-01')" in captured["statement"]
     assert "GROUP BY month ORDER BY month" in captured["statement"]

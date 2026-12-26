@@ -8,6 +8,7 @@ from fastapi import Query
 from agent1.result_store import list_execution_results
 
 from api.dependencies import get_current_user
+from api.analytics_limits import enforce_analytics_limit
 from database.user_models import User
 from agent1.result_store import get_execution_result
 
@@ -111,6 +112,8 @@ def generate_proposal(
     payload: GenerateRequest,
     user: User = Depends(get_current_user),
 ):
+    enforce_analytics_limit(user.id, "generate")
+
     proposal = generate_sql_for_review(
         payload.question,
         feedback_username=f"user:{user.id}",
@@ -228,6 +231,8 @@ def execute_proposal(
     payload: RevisionRequest,
     user: User = Depends(get_current_user),
 ):
+    enforce_analytics_limit(user.id, "execute")
+
     result = perform_action(
         execute_approved_query,
         str(approval_id),
@@ -270,6 +275,8 @@ def generate_analysis_insights(
     user: User = Depends(get_current_user),
 ):
     """Generate AI insights from stored approved results."""
+
+    enforce_analytics_limit(user.id, "insights")
 
     username = f"user:{user.id}"
 

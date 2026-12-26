@@ -8,6 +8,7 @@ import pymysql
 
 from practice.config import (
     DB_READ_CONFIG,
+    DB_PROVIDER,
     DB_STATEMENT_TIMEOUT_MS,
     DEFAULT_ROW_LIMIT,
 )
@@ -50,9 +51,13 @@ def execute_sql(sql, allowed_tables=None):
             )
 
             # Additional database-level protection.
-            cursor.execute(
-                "START TRANSACTION READ ONLY"
-            )
+            if DB_PROVIDER == "mysql":
+                cursor.execute(
+                    "START TRANSACTION READ ONLY"
+                )
+            else:
+                # TiDB relies on restricted SELECT grants.
+                cursor.execute("START TRANSACTION")
 
             logger.info("Executing read-only SQL")
 

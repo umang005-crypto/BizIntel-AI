@@ -16,6 +16,7 @@ from practice.config import (
     DB_PASSWORD,
     DB_PORT,
     DB_USER,
+    DB_TLS_CONFIG,
 )
 
 DATA_DIR = Path(__file__).resolve().parent
@@ -29,7 +30,8 @@ engine = create_engine(
         host=DB_HOST,
         port=int(DB_PORT),
         database=DB_NAME,
-    )
+    ),
+    connect_args=DB_TLS_CONFIG,
 )
 
 # Read CSV datasets

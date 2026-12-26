@@ -14,6 +14,7 @@ from fastapi import (
 from pydantic import BaseModel, ConfigDict, Field
 
 from api.dependencies import get_current_user
+from api.analytics_limits import enforce_analytics_limit
 from database.user_models import User
 
 from agent1.feedback_store import (
@@ -165,6 +166,8 @@ def embed_feedback(
     feedback_id: int = Path(gt=0),
     user: User = Depends(get_current_user),
 ):
+
+    enforce_analytics_limit(user.id, "embed")
 
     return feedback_action(
         embed_verified_feedback,
